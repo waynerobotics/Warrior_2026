@@ -4,6 +4,7 @@ from ament_index_python import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import TimerAction, IncludeLaunchDescription, RegisterEventHandler, DeclareLaunchArgument
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 from launch.substitutions import Command, PathJoinSubstitution, LaunchConfiguration
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.substitutions import FindPackageShare
@@ -36,7 +37,7 @@ def generate_launch_description():
         [pkg_warrior_bringup, "rviz", "warrior.real.rviz"]
     )
 
-    robot_description = Command(["xacro ", xacro_file])
+    robot_description = ParameterValue(Command(["xacro ", xacro_file]), value_type=str)
 
     # ----------------- nodes -----------------
     controller_manager = Node(

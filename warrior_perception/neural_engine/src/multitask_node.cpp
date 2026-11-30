@@ -9,6 +9,7 @@
 #include <vision_msgs/msg/detection2_d.hpp>
 #include <vision_msgs/msg/object_hypothesis_with_pose.hpp>
 #include <cv_bridge/cv_bridge.h>
+#include <opencv2/imgproc.hpp>
 #include <cuda_runtime.h>
 #include "multitask_engine.hpp"
 
@@ -24,6 +25,14 @@ public:
         declare_parameter("score_threshold",     0.20);
         declare_parameter("nms_threshold",       0.50);
         declare_parameter("apply_morph",         false);
+        // Row fractions of the frame the engine blanks in the seg mask / drops
+        // detections from. Defaults suit the Insta360; set 0 / 1 to disable
+        // when a downstream ground test (lane_segmentation) does this job.
+        declare_parameter("sky_zone_frac",       0.35);
+        declare_parameter("robot_body_frac",     0.85);
+        // Publish ai/seg_mask at the camera image size (nearest resize back
+        // from the 1280x640 network output) instead of network resolution.
+        declare_parameter("mask_at_image_size",  true);
 
         const auto engine_path      = get_parameter("engine_path").as_string();
         const auto image_topic      = get_parameter("image_topic").as_string();
@@ -37,6 +46,10 @@ public:
         cfg.score_threshold = static_cast<float>(get_parameter("score_threshold").as_double());
         cfg.nms_threshold   = static_cast<float>(get_parameter("nms_threshold").as_double());
         cfg.apply_morph     = get_parameter("apply_morph").as_bool();
+        cfg.sky_zone_frac   = static_cast<float>(get_parameter("sky_zone_frac").as_double());
+        cfg.robot_body_frac = static_cast<float>(get_parameter("robot_body_frac").as_double());
+
+        mask_at_image_size_ = get_parameter("mask_at_image_size").as_bool();
 
         engine_ = std::make_unique<multitask::MultitaskEngine>(engine_path, cfg);
 
@@ -72,6 +85,9 @@ private:
         try {
             result = engine_->infer(cv_img->image);
         result.seg_mask.convertTo(result.seg_mask, CV_8UC1, 255.0);
+        if (mask_at_image_size_ && result.seg_mask.size() != cv_img->image.size())
+            cv::resize(result.seg_mask, result.seg_mask, cv_img->image.size(),
+                       0, 0, cv::INTER_NEAREST);
         } catch (const std::exception& e) {
             RCLCPP_ERROR(get_logger(), "inference: %s", e.what());
             return;
@@ -108,6 +124,7 @@ private:
             result.detections.size(), result.infer_ms, result.total_ms);
     }
 
+    bool                                                              mask_at_image_size_ = true;
     std::unique_ptr<multitask::MultitaskEngine>                       engine_;
     rclcpp::Subscription<sensor_msgs::msg::Image>::SharedPtr          sub_;
     rclcpp::Publisher<sensor_msgs::msg::Image>::SharedPtr             pub_seg_;

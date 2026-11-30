@@ -14,6 +14,8 @@
   <exec_depend>geometry_msgs</exec_depend>
   <exec_depend>sensor_msgs</exec_depend>
   <exec_depend>tf2_ros</exec_depend>
+  <!-- GnssPvt message for xsens_gnss_adapter (third_party/xsens_mti_driver) -->
+  <exec_depend>xsens_mti_ros2_driver</exec_depend>
   <exec_depend>python3-numpy</exec_depend>
   <exec_depend>python3-yaml</exec_depend>
 

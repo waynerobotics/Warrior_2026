@@ -59,6 +59,11 @@ pyserial = "*"
 # RoboStack Humble's launch_testing plugin still uses the pre-pytest-9 hook API.
 pytest = ">=7,<9"
 pyyaml = "*"
+librealsense = ">=2.59.2,<3"
+# Xsens MTi-680G ROS 2 driver (source-built from third_party/xsens_mti_driver).
+# RoboStack has no Python 3.12 mavros-msgs; third_party/mavros_msgs_rtcm
+# supplies the only message the driver uses (mavros_msgs/RTCM).
+ros-humble-nmea-msgs = "*"
 
 [pypi-dependencies]
 pupil-apriltags = ">=1.0.4.post11"
@@ -111,4 +116,7 @@ launch-igvc2027-lane-mission = { cmd = "bash -c 'source install/pixi/setup.bash 
 launch-igvc2027-isaac = { cmd = "bash -c 'source install/pixi/setup.bash && exec ros2 launch warrior_bringup igvc2027_isaac_nav.launch.py'", depends-on = ["build"], description = "Spawn Warrior in Isaac Sim and drive the P37 GPS mission using simulated sensors" }
 inspect-igvc2027-isaac = { cmd = "bash warrior_simulation/warrior_isaac/launch_course.sh", description = "Inspect the P37 course without spawning the robot or starting navigation" }
 launch-real = { cmd = "bash -c 'source install/pixi/setup.bash && exec ros2 launch warrior_bringup warrior_swerve_teleop.launch.py'", depends-on = ["build"], description = "Build and launch the real robot teleoperation stack" }
+launch-gps-real = { cmd = "bash -c 'source install/pixi/setup.bash && exec ros2 launch warrior_bringup swerve_gps_nav_real.launch.py'", depends-on = ["build"], description = "Real robot: teleop + Unitree L2 lidar + Xsens MTi-680G GPS/IMU + dual EKF, same topics as launch-gps-sim (add navigation:=true for Nav2)" }
 
+launch-realsense = { cmd = "bash -c 'source install/pixi/setup.bash && exec ros2 launch realsense2_camera rs_launch.py align_depth.enable:=true publish_tf:=false'", depends-on = ["build"], description = "Build and launch the RealSense D435i driver (source-built from third_party/realsense-ros)" }
+launch-lane-real = { cmd = "bash -c 'source install/pixi/setup.bash && exec ros2 launch warrior_bringup lane_detection.real.launch.py'", depends-on = ["build"], description = "Real robot: RealSense D435i + neural_engine lane detection -> /perception/lane_points (add robot_state_publisher:=false next to launch-real)" }

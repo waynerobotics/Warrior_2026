@@ -1,6 +1,6 @@
 # ============================================================
 # Auto-generated steer calibration
-# Calibrated: 2026-06-01 04:13:00
+# Calibrated: 2026-11-29 21:34:27
 # DO NOT EDIT BY HAND — regenerated on every launch with auto-calibration.
 # Load this AFTER warrior_driver.yaml to override encoder_pos_forward.
 # ============================================================
@@ -8,8 +8,8 @@ warrior_driver:
   ros__parameters:
     modules:
       front:
-        encoder_pos_forward: 0.0000  # calibrated 2026-06-01 04:13:00
+        encoder_pos_forward: 0.0000  # calibrated 2026-11-29 21:34:27
       left:
-        encoder_pos_forward: 0.0000  # calibrated 2026-06-01 04:13:00
+        encoder_pos_forward: 0.0000  # calibrated 2026-11-29 21:34:27
       right:
-        encoder_pos_forward: 0.0000  # calibrated 2026-06-01 04:13:00
+        encoder_pos_forward: 0.0000  # calibrated 2026-11-29 21:34:27

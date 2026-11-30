@@ -81,6 +81,20 @@ if(NOT TRT_INCLUDE_DIR OR NOT TRT_NVINFER_LIB)
         "  colcon build --cmake-args -DTENSORRT_ROOT=/path/to/tensorrt")
 endif()
 
+# JetPack installs the TensorRT headers into the system multiarch dir, next
+# to glibc's. Adding that dir with -I shadows a conda/pixi sysroot's libc
+# headers (__PTHREAD_SPINS / __fpclassify errors), so expose only Nv*.h.
+if(TRT_INCLUDE_DIR MATCHES "^/usr/include")
+    set(_trt_staged ${CMAKE_BINARY_DIR}/trt_include)
+    file(MAKE_DIRECTORY ${_trt_staged})
+    file(GLOB _trt_headers ${TRT_INCLUDE_DIR}/Nv*.h)
+    foreach(_h ${_trt_headers})
+        get_filename_component(_name ${_h} NAME)
+        file(CREATE_LINK ${_h} ${_trt_staged}/${_name} SYMBOLIC)
+    endforeach()
+    set(TRT_INCLUDE_DIR ${_trt_staged})
+endif()
+
 # Build TensorRT link list once.
 set(_trt_libs ${TRT_NVINFER_LIB})
 if(TRT_NVINFER_PLUGIN_LIB)
@@ -115,6 +129,25 @@ target_link_libraries(multitask_node
     ${_trt_libs}
     CUDA::cudart
 )
+
+# Host JetPack libnvinfer references newer glibc symbols (e.g. dlerror@2.34)
+# than a conda/pixi sysroot provides. They resolve at run time against the
+# host glibc, so don't make the linker check libnvinfer's own undefineds.
+if(_trt_staged)
+    target_link_options(multitask_node PRIVATE -Wl,--allow-shlib-undefined)
+endif()
+
+# The link-path RPATH puts /usr/lib/<multiarch> (where libnvinfer lives) ahead
+# of the pixi env, so the old host libstdc++ wins and pixi libs fail with
+# "GLIBCXX_3.4.32 not found". Search the active env first, then CUDA;
+# libnvinfer itself still resolves through the system ld.so cache.
+if(DEFINED ENV{CONDA_PREFIX})
+    set(_ne_rpath "$ENV{CONDA_PREFIX}/lib" "${CUDAToolkit_LIBRARY_DIR}")
+    set_target_properties(multitask_node PROPERTIES
+        BUILD_RPATH "${_ne_rpath}"
+        INSTALL_RPATH "${_ne_rpath}"
+        INSTALL_RPATH_USE_LINK_PATH FALSE)
+endif()
 
 target_compile_options(multitask_node PRIVATE
     ${NE_COMMON_WARNINGS}

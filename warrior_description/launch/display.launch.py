@@ -4,6 +4,7 @@ import os
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 from launch.substitutions import Command, LaunchConfiguration, PathJoinSubstitution
 from launch_ros.substitutions import FindPackageShare
 
@@ -31,7 +32,7 @@ def generate_launch_description():
     )
 
     model_file = LaunchConfiguration("model")
-    robot_description_content = Command(["xacro ", model_file])
+    robot_description_content = ParameterValue(Command(["xacro ", model_file]), value_type=str)
 
     robot_state_publisher_node = Node(
         package="robot_state_publisher",

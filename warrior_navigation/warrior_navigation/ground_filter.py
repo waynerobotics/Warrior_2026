@@ -4,10 +4,43 @@ A bounded RANSAC fit estimates the nearby road plane. Low-return radial
 profiles then follow gentle curvature with bounded grade changes, preventing
 the far side of a depression from becoming a solid costmap obstacle ring.
 This is not a traversability classifier for steep terrain or overhangs.
+
+Both stages are vectorized: every ``np.linalg`` call is batched, and the
+per-sector radial statistics come from one sort instead of a full-cloud mask
+per (sector, range bin). Small LAPACK calls are expensive with the
+OpenMP-threaded BLAS on the Jetson (~1 ms per 3x3 det/solve), so the RANSAC
+makes two batched calls instead of up to 144 single ones.
 """
 import math
 
 import numpy as np
+
+RANSAC_ITERATIONS = 72
+SECTORS = 36
+RADIAL_BIN_M = .5
+GROUND_QUANTILE = .15
+
+
+def _solve_planes(triples):
+    """
+    Fit z=a*x+b*y+c through each (K,3,3) point triple in closed form.
+
+    Returns (determinant of [x y 1], planes (K,3)); planes are NaN where the
+    triple is degenerate. Cramer's rule avoids per-matrix LAPACK calls.
+    """
+    x, y, z = triples[..., 0], triples[..., 1], triples[..., 2]
+    # Cofactors of the [x y 1] matrix's third column, reused by all three solves.
+    c0 = x[:, 1]*y[:, 2] - x[:, 2]*y[:, 1]
+    c1 = x[:, 2]*y[:, 0] - x[:, 0]*y[:, 2]
+    c2 = x[:, 0]*y[:, 1] - x[:, 1]*y[:, 0]
+    determinant = c0 + c1 + c2
+    a = z[:, 0]*(y[:, 1] - y[:, 2]) + z[:, 1]*(y[:, 2] - y[:, 0]) + z[:, 2]*(y[:, 0] - y[:, 1])
+    b = z[:, 0]*(x[:, 2] - x[:, 1]) + z[:, 1]*(x[:, 0] - x[:, 2]) + z[:, 2]*(x[:, 1] - x[:, 0])
+    c = z[:, 0]*c0 + z[:, 1]*c1 + z[:, 2]*c2
+    with np.errstate(divide='ignore', invalid='ignore'):
+        planes = np.column_stack((a, b, c)) / determinant[:, np.newaxis]
+    planes[determinant == 0] = np.nan
+    return determinant, planes
 
 
 def estimate_ground_plane(points, *, ground_height=0.0, fit_radius=6.0):
@@ -29,27 +62,66 @@ implausible returns fall back to the nominal horizontal ground plane.
         candidate = candidate[np.linspace(0, len(candidate) - 1, 480, dtype=int)]
     design = np.column_stack((candidate[:, :2], np.ones(len(candidate))))
     maximum_grade = math.tan(math.radians(15))
+    # Same seeded draws, in the same order, as one-sample-at-a-time RANSAC.
     rng = np.random.default_rng(2027)
-    best = None
-    best_count = 0
-    for _ in range(72):
-        sample = rng.choice(len(candidate), size=3, replace=False)
-        matrix = design[sample]
-        if abs(np.linalg.det(matrix)) < .03:
-            continue
-        plane = np.linalg.solve(matrix, candidate[sample, 2])
-        if np.linalg.norm(plane[:2]) > maximum_grade or abs(plane[2] - ground_height) > .22:
-            continue
-        inliers = np.abs(candidate[:, 2] - design @ plane) < .055
-        count = int(inliers.sum())
-        if count > best_count:
-            best, best_count = inliers, count
-    if best is None or best_count < max(18, len(candidate) * .2):
+    samples = np.array([rng.choice(len(candidate), size=3, replace=False)
+                        for _ in range(RANSAC_ITERATIONS)])
+    determinant, planes = _solve_planes(candidate[samples])
+    usable = np.abs(determinant) >= .03
+    plausible = (usable & (np.hypot(planes[:, 0], planes[:, 1]) <= maximum_grade)
+                 & (np.abs(planes[:, 2] - ground_height) <= .22))
+    if not plausible.any():
         return fallback
+    fitted = planes[plausible]
+    road = (design[:, 0, np.newaxis] * fitted[:, 0] + design[:, 1, np.newaxis] * fitted[:, 1]
+            + fitted[:, 2])
+    inliers = np.abs(candidate[:, 2, np.newaxis] - road) < .055
+    counts = inliers.sum(axis=0)
+    # argmax keeps the first maximum, matching a sequential strict '>' search.
+    winner = int(np.argmax(counts))
+    best_count = int(counts[winner])
+    if best_count == 0 or best_count < max(18, len(candidate) * .2):
+        return fallback
+    best = inliers[:, winner]
     plane = np.linalg.lstsq(design[best], candidate[best, 2], rcond=None)[0]
     if np.linalg.norm(plane[:2]) > maximum_grade or abs(plane[2] - ground_height) > .22:
         return fallback
     return plane
+
+
+def _grouped_quantile(sorted_values, starts, counts, quantile):
+    """Per-group linear quantile, bit-identical to numpy.quantile's default method."""
+    virtual = (counts - 1) * quantile
+    previous = np.floor(virtual)
+    gamma = virtual - previous
+    previous = previous.astype(int)
+    following = np.minimum(previous + 1, counts - 1)
+    below = sorted_values[starts + previous]
+    above = sorted_values[starts + following]
+    difference = above - below
+    return np.where(gamma >= .5, above - difference * (1 - gamma), below + difference * gamma)
+
+
+def _grouped_median(sorted_values, starts, counts):
+    """Per-group median (mean of the two middle values for even counts)."""
+    upper = sorted_values[starts + counts // 2]
+    lower = sorted_values[starts + (counts - 1) // 2]
+    return np.where(counts % 2 == 1, upper, (lower + upper) / 2)
+
+
+def _radial_profile(bin_distances, bin_heights):
+    """Accept range bins outward from the robot as gently varying road anchors."""
+    anchors_r, anchors_h = [0.0], [0.0]
+    for distance, height in zip(bin_distances, bin_heights):
+        # The first few meters must agree with the robust seed plane.
+        if distance < 3.0 and abs(height) > .10:
+            continue
+        allowed_rise = .055 + .18 * min(distance - anchors_r[-1], 2.5)
+        if abs(height - anchors_h[-1]) > allowed_rise:
+            continue
+        anchors_r.append(distance)
+        anchors_h.append(height)
+    return anchors_r, anchors_h
 
 
 def obstacle_mask(points, *, ground_height=0.0, min_height=.15,
@@ -71,32 +143,38 @@ That uncertainty allowance is capped at 25 cm. Upper returns are limited by
     # narrow angular sector follows gradual changes without accepting a sudden
     # barrel-height rise as ground. No map or simulated position is consulted.
     finite = np.isfinite(points).all(axis=1)
-    angle = np.arctan2(points[:, 1], points[:, 0])
-    sector = np.floor((np.where(finite, angle, 0) + math.pi) / (math.pi / 18)).astype(int) % 36
-    radial_bin = np.floor(np.where(finite, radius, 0) / .5).astype(int)
-    for index in range(36):
-        selected = finite & (sector == index) & (radius > .8) & (radius < max_range)
-        if not selected.any():
-            continue
-        anchors_r, anchors_h = [0.0], [0.0]
-        for distance_bin in np.unique(radial_bin[selected]):
-            cell = selected & (radial_bin == distance_bin)
-            if cell.sum() < 3:
+    valid = finite & (radius > .8) & (radius < max_range)
+    index = np.flatnonzero(valid)
+    if index.size:
+        angle = np.arctan2(points[index, 1], points[index, 0])
+        sector = (np.floor((angle + math.pi) / (2 * math.pi / SECTORS)).astype(int)
+                  % SECTORS)
+        radial_bin = np.floor(radius[index] / RADIAL_BIN_M).astype(int)
+        key = sector * (int(radial_bin.max()) + 1) + radial_bin
+        by_height = np.lexsort((residual[index], key))
+        by_radius = np.lexsort((radius[index], key))
+        sorted_key = key[by_height]
+        starts = np.flatnonzero(np.r_[True, sorted_key[1:] != sorted_key[:-1]])
+        counts = np.diff(np.r_[starts, len(sorted_key)])
+        group_sector = sector[by_height][starts]
+        # Cells with fewer than three returns are too sparse to anchor the road.
+        dense = counts >= 3
+        heights = np.full(len(starts), np.nan)
+        distances = np.full(len(starts), np.nan)
+        heights[dense] = _grouped_quantile(
+            residual[index][by_height], starts[dense], counts[dense], GROUND_QUANTILE)
+        distances[dense] = _grouped_median(radius[index][by_radius], starts[dense], counts[dense])
+        sector_order = np.argsort(sector, kind='stable')
+        sector_starts = np.searchsorted(sector[sector_order], np.arange(SECTORS + 1))
+        for current in np.unique(group_sector):
+            cells = (group_sector == current) & dense
+            anchors_r, anchors_h = _radial_profile(
+                distances[cells].tolist(), heights[cells].tolist())
+            if len(anchors_r) < 3:
                 continue
-            height = float(np.quantile(residual[cell], .15))
-            distance = float(np.median(radius[cell]))
-            previous_r, previous_h = anchors_r[-1], anchors_h[-1]
-            # The first few meters must agree with the robust seed plane.
-            if distance < 3.0 and abs(height) > .10:
-                continue
-            allowed_rise = .055 + .18 * min(distance - previous_r, 2.5)
-            if abs(height - previous_h) > allowed_rise:
-                continue
-            anchors_r.append(distance)
-            anchors_h.append(height)
-        if len(anchors_r) >= 3:
-            road[selected] += np.interp(radius[selected], anchors_r, anchors_h)
+            members = index[sector_order[sector_starts[current]:sector_starts[current + 1]]]
+            road[members] += np.interp(radius[members], anchors_r, anchors_h)
     height = points[:, 2] - road
     tolerance = np.minimum(.25, np.maximum(0., radius - 5.) * .025)
-    return (np.isfinite(points).all(axis=1) & (radius > .8) & (radius < max_range)
+    return (finite & (radius > .8) & (radius < max_range)
             & (height > min_height + tolerance) & (height < max_height))

@@ -14,8 +14,13 @@ lane_segmentation:
     base_frame: base_footprint
     use_depth: true
     publish_debug: true
+    # Lane pixels: 'neural' = neural_engine ai/seg_mask (lane_segmentation.launch.py
+    # starts multitask_node), 'classic' = the white test below.
+    mask_source: neural
+    neural_mask_topic: /ai/seg_mask
 
-    # White test
+    # White test (classic only; neural uses min_brightness/max_saturation
+    # just to protect paint-coloured cells from clearing)
     min_brightness: 170
     max_saturation: 0.25
     min_contrast: 30

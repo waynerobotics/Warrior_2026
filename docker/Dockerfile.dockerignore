@@ -1,0 +1,8 @@
+# Allowlist: the build only needs the pixi manifest and the docker/ helpers.
+# Everything else (7 GB .pixi, build/, install/, .git) stays out of the context;
+# the source is bind-mounted at run time.
+*
+!pixi.toml
+!pixi.lock
+!warrior_scripts/pixi_activate.sh
+!docker/

@@ -130,14 +130,18 @@ def generate_launch_description():
     joint_state_broadcaster_spawner = Node(
         package="controller_manager",
         executable="spawner",
-        arguments=["joint_state_broadcaster", "--controller-manager-timeout", "120"],
+        arguments=["joint_state_broadcaster", "--controller-manager-timeout", "120",
+                   # Activation waits for a sim step; Gazebo stalls while its
+                   # render context comes up (slow on Jetson): default 5 s fails.
+                   "--switch-timeout", "60"],
         output="screen",
     )
     
     swerve_drive_controller_spawner = Node(
         package="controller_manager",
         executable="spawner",
-        arguments=["swerve_drive_controller", "--controller-manager-timeout", "120"],
+        arguments=["swerve_drive_controller", "--controller-manager-timeout", "120",
+                   "--switch-timeout", "60"],
         output="screen",
     )
 

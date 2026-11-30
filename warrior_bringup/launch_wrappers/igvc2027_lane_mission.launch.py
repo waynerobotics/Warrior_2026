@@ -33,6 +33,7 @@ def generate_launch_description():
         ('spawn_yaw', '1.5918', 'Spawn heading (rad, ENU), along the lane'),
         ('nml_waypoint_file', str(nav_cfg / 'igvc2027_autonav_nml_waypoints.yaml'),
          'No-man\'s-land GPS targets: entrance, interior..., exit'),
+        ('mask_source', 'neural', "Lane pixels: 'neural' (neural_engine) or 'classic'"),
     ]
     sim = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(str(bringup / 'igvc2027_autonav.launch.py')),
@@ -46,7 +47,8 @@ def generate_launch_description():
             'spawn_yaw': LaunchConfiguration('spawn_yaw'),
         }.items())
     segmentation = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(str(lanes / 'lane_segmentation.launch.py')))
+        PythonLaunchDescriptionSource(str(lanes / 'lane_segmentation.launch.py')),
+        launch_arguments={'mask_source': LaunchConfiguration('mask_source')}.items())
     follower = Node(package='warrior_navigation', executable='lane_follower',
                     name='lane_follower', output='screen',
                     parameters=[{**use_sim_time, 'enabled': False}])

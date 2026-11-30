@@ -210,6 +210,38 @@ class LaneSegmenter:
         ground = self.ground_mask(rotation, translation, depth)
         return self.clean(self.white_mask(rgb, ground) & ground), ground
 
+    def segment_mask(self, mask, rotation, translation, depth=None, rgb=None):
+        """Like segment(), but the lane pixels come from an external mask.
+
+        ``mask`` is any-size uint8 (non-zero = lane), e.g. the neural_engine
+        ``ai/seg_mask`` at network resolution. The network stretches the frame
+        to its input size without letterboxing, so a plain nearest resize maps
+        it back onto the camera pixels. The ground test, blob clean-up and
+        pothole split are the same as the classic path.
+
+        For clearing, a cell is "paint" when the network marks it or, if
+        ``rgb`` is given, it is paint-coloured: the costmap never clears a
+        pothole the network misses close up.
+        """
+        if self._k is None:
+            raise ValueError('set_intrinsics() must be called first')
+        width, height = self._k[4], self._k[5]
+        if mask.ndim == 3:
+            mask = mask[..., 0]
+        if mask.shape != (height, width):
+            mask = cv2.resize(mask, (width, height), interpolation=cv2.INTER_NEAREST)
+        lane = mask > 0
+        ground = self.ground_mask(rotation, translation, depth)
+        whiteish = lane.copy()
+        if rgb is not None and rgb.shape[:2] == lane.shape:
+            p = self.params
+            rgb = rgb.astype(np.int16)
+            high = rgb.max(axis=2)
+            saturation = (high - rgb.min(axis=2)) / np.maximum(high, 1)
+            whiteish |= (high >= p.min_brightness) & (saturation <= p.max_saturation)
+        self._whiteish = whiteish
+        return self.clean(lane & ground), ground
+
 
 def split_potholes(points, resolution, max_length=1.0, min_width=0.25):
     """Split ground paint cells into (lane lines, potholes).

@@ -3,6 +3,7 @@ import os
 from launch import LaunchDescription
 from launch.actions import TimerAction
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 from launch.substitutions import Command, PathJoinSubstitution
 from launch_ros.substitutions import FindPackageShare
 from launch.actions import ExecuteProcess
@@ -23,7 +24,7 @@ def generate_launch_description():
         [pkg_warrior_description, "rviz", "warrior.rviz"]
     )
 
-    robot_description = Command(["xacro ", xacro_file])
+    robot_description = ParameterValue(Command(["xacro ", xacro_file]), value_type=str)
 
     # ----------------- nodes -----------------
     robot_state_publisher = Node(

@@ -46,8 +46,12 @@ for CI or checks that must fail when the manifest and lockfile disagree.
 | `pixi run launch-igvc2027-isaac` | Spawn Warrior in Isaac Sim and drive the four GPS targets with simulated sensors. |
 | `pixi run inspect-igvc2027-isaac` | Inspect the matching Isaac course without starting a robot mission. |
 | `pixi run launch-real` | Build and launch real-robot Xbox teleoperation. |
+| `pixi run launch-gps-real` | Real robot: teleop + Unitree L2 lidar + Xsens MTi-680G + the GPS simulation's EKF pipeline; `navigation:=true` adds Nav2 ([guide](warrior_bringup/README.md#real-gps-navigation)). |
 | `pixi run build-perception` | Build `neural_engine` + `omnivision`; requires host CUDA and TensorRT. |
 | `pixi shell` | Open an activated shell for arbitrary `ros2`/`colcon` commands. |
+
+The same environment also runs in Docker (`docker compose -f docker/compose.yaml up -d`,
+then `docker exec -it warrior warrior <task>`); see [docker/README.md](docker/README.md).
 
 For keyboard controls and sending a navigation goal from RViz or the command
 line, see the [bringup simulation guide](warrior_bringup/README.md#simulation-workflows).

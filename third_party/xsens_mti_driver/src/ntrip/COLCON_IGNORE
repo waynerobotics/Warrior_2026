@@ -1,0 +1,3 @@
+Skipped by Warrior: upstream ntrip_client uses boost::asio io_service/resolver::query,
+removed in the Boost shipped by our pixi env. Only needed for NTRIP RTK corrections.
+Port it to io_context/resolver::results_type, then delete this file.
