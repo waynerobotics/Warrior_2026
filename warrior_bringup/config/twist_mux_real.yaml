@@ -1,0 +1,20 @@
+# Real-robot velocity arbitration (swerve_gps_nav_real / lane mission real).
+#
+#   pad  teleop_twist_joy -> /cmd_vel_joy -+
+#                                          +-> twist_mux -> /cmd_vel_mux
+#   Nav2 controller       -> /cmd_vel   ---+      -> twist_stamper -> /cmd_vel_stamped
+#
+# The pad only publishes while the deadman (RB) is held, so holding it takes
+# over from Nav2 at once; releasing it hands control back after `timeout`.
+# twist_mux 4.3 (Humble) muxes geometry_msgs/Twist only, hence the stamper.
+twist_mux:
+  ros__parameters:
+    topics:
+      joystick:
+        topic: /cmd_vel_joy
+        timeout: 0.5
+        priority: 100
+      navigation:
+        topic: /cmd_vel
+        timeout: 0.5
+        priority: 10

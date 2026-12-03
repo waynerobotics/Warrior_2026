@@ -17,8 +17,9 @@ Defaults are conservative for a physical robot:
   * autostart_waypoints:=false even with navigation:=true, the GPS mission only
                                starts when explicitly requested.
 
-The joystick stays live. Holding the deadman while Nav2 drives makes both
-publish /cmd_vel_stamped; release the pad to let Nav2 drive.
+The joystick stays live and wins: with use_twist_mux:=true (default) the pad
+(/cmd_vel_joy) and Nav2 (/cmd_vel) go through twist_mux, pad first. Hold the
+deadman to take over at once; release it and Nav2 resumes after 0.5 s.
 
 Prerequisites (see warrior_bringup/README.md, "Real GPS navigation"):
   * Host NIC on the lidar subnet: 192.168.1.2/24 (lidar is 192.168.1.62).
@@ -71,9 +72,11 @@ def _setup(context):
         },
         convert_types=True,
     )
+    mux = flag('use_twist_mux')
     robot = include('warrior_bringup', 'warrior_swerve_teleop.launch.py', {
         'joy_dev': LaunchConfiguration('joy_dev'),
         'controller_params_file': controllers,
+        **({'cmd_vel_topic': '/cmd_vel_joy', 'publish_stamped': 'false'} if mux else {}),
     })
     lidar = include('unitree_l2_lidar', 'unitree_l2.launch.py', {
         'params_file': LaunchConfiguration('lidar_params_file'),
@@ -114,7 +117,23 @@ def _setup(context):
         arguments=['-d', share('warrior_bringup', 'rviz', 'warrior.gps_nav.rviz')],
         parameters=[{'use_sim_time': False}],
     )
+    # Pad and Nav2 are arbitrated before the controller; see twist_mux_real.yaml.
+    # Without the mux only Nav2 goes through the stamper (pad publishes stamped).
+    stamper = Node(
+        package='twist_stamper', executable='twist_stamper',
+        name='nav2_twist_stamper', output='screen',
+        parameters=[{'frame_id': 'base_footprint', 'use_sim_time': False}],
+        remappings=[('cmd_vel_in', '/cmd_vel_mux' if mux else '/cmd_vel'),
+                    ('cmd_vel_out', '/cmd_vel_stamped')],
+    )
+    twist_mux = Node(
+        package='twist_mux', executable='twist_mux', name='twist_mux', output='screen',
+        parameters=[LaunchConfiguration('twist_mux_params_file'), {'use_sim_time': False}],
+        remappings=[('cmd_vel_out', '/cmd_vel_mux')],
+    )
     actions = [robot, lidar, xsens, gnss_adapter, localization, obstacle_scan]
+    if mux:
+        actions += [twist_mux, stamper]
 
     if not flag('navigation'):
         if flag('launch_rviz'):
@@ -127,12 +146,6 @@ def _setup(context):
         'autostart': 'false',
         'use_composition': 'False',
     })
-    stamper = Node(
-        package='twist_stamper', executable='twist_stamper',
-        name='nav2_twist_stamper', output='screen',
-        parameters=[{'frame_id': 'base_footprint', 'use_sim_time': False}],
-        remappings=[('cmd_vel_in', '/cmd_vel'), ('cmd_vel_out', '/cmd_vel_stamped')],
-    )
     readiness = Node(
         package='warrior_bringup', executable='wait_for_nav_ready.py',
         name='wait_for_nav_ready', output='screen',
@@ -188,8 +201,7 @@ def _setup(context):
             return mission
         return [EmitEvent(event=Shutdown(reason='Nav2 activation failed'))]
 
-    return actions + [
-        stamper,
+    return actions + ([] if mux else [stamper]) + [
         RegisterEventHandler(OnProcessExit(target_action=readiness, on_exit=start_navigation)),
         RegisterEventHandler(OnProcessExit(target_action=activate, on_exit=start_mission)),
         readiness,
@@ -206,6 +218,10 @@ def generate_launch_description():
          'With navigation:=true, start the YAML GPS mission after Nav2 activates'),
         ('launch_rviz', 'true', 'Launch the GPS navigation RViz view'),
         ('joy_dev', '0', 'Joystick device ID'),
+        ('use_twist_mux', 'true',
+         'Arbitrate pad and Nav2 with twist_mux (pad wins); false = both publish directly'),
+        ('twist_mux_params_file', share('warrior_bringup', 'config', 'twist_mux_real.yaml'),
+         'twist_mux topics / priorities / timeouts'),
         ('nav_ready_timeout', '180.0', 'Wait for localization and lidar (seconds)'),
         ('nav2_activation_timeout', '90.0', 'Wait for Nav2 activation (seconds)'),
         ('intermediate_goal_distance', '20.0',

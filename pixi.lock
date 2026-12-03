@@ -930,6 +930,8 @@ environments:
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-tricycle-controller-2.53.1-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-tricycle-steering-controller-2.53.1-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-turtlesim-1.4.3-np2py312h2ed9cc7_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-twist-mux-4.3.0-np2py312h2ed9cc7_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-twist-mux-msgs-3.0.1-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-twist-stamper-0.0.5-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-uncrustify-vendor-2.0.2-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-unique-identifier-msgs-2.2.1-np2py312h2ed9cc7_18.conda
@@ -1843,6 +1845,8 @@ environments:
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-tricycle-controller-2.53.1-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-tricycle-steering-controller-2.53.1-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-turtlesim-1.4.3-np2py312h61f2ce4_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-twist-mux-4.3.0-np2py312h61f2ce4_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-twist-mux-msgs-3.0.1-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-twist-stamper-0.0.5-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-uncrustify-vendor-2.0.2-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-unique-identifier-msgs-2.2.1-np2py312h61f2ce4_18.conda
@@ -24052,6 +24056,48 @@ packages:
   license: BSD-3-Clause
   size: 703025
   timestamp: 1778998186456
+- conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-twist-mux-4.3.0-np2py312h2ed9cc7_18.conda
+  sha256: 85352da7802a707874e6c75affc8f1960f598b3076345cfa5abe6f7f74fc5a1b
+  md5: 8d8d4904cb7c1323255a0ad759ba80e0
+  depends:
+  - python
+  - ros-humble-diagnostic-updater
+  - ros-humble-geometry-msgs
+  - ros-humble-rclcpp
+  - ros-humble-ros-workspace
+  - ros-humble-std-msgs
+  - ros-humble-twist-mux-msgs
+  - ros-humble-visualization-msgs
+  - ros2-distro-mutex 0.9.* humble_*
+  - __glibc >=2.17,<3.0.a0
+  - libgcc >=14
+  - libstdcxx >=14
+  - numpy >=1.23,<3
+  - python_abi 3.12.* *_cp312
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  license: Apache-2.0
+  run_exports: {}
+  size: 322135
+  timestamp: 1778998848327
+- conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-twist-mux-msgs-3.0.1-np2py312h2ed9cc7_18.conda
+  sha256: 4dff456238b7418e9085687d015a80ab39ff29a91b04844c2e2139c98260eee0
+  md5: cfbed5e7963ff1ee90b6347a9bf7347a
+  depends:
+  - python
+  - ros-humble-action-msgs
+  - ros-humble-ros-workspace
+  - ros-humble-rosidl-default-runtime
+  - ros2-distro-mutex 0.9.* humble_*
+  - __glibc >=2.17,<3.0.a0
+  - libgcc >=14
+  - libstdcxx >=14
+  - numpy >=1.23,<3
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - python_abi 3.12.* *_cp312
+  license: Apache-2.0
+  run_exports: {}
+  size: 161198
+  timestamp: 1778996929155
 - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-twist-stamper-0.0.5-np2py312h2ed9cc7_18.conda
   sha256: 18939b1ca5385a0058f343edc8fb0a88f71fb5089bf276a4b8d3f47a6235f005
   md5: de2b463e51b16e68e3473e124409b341
@@ -32626,6 +32672,46 @@ packages:
   license: BSD-3-Clause
   size: 720003
   timestamp: 1778825154949
+- conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-twist-mux-4.3.0-np2py312h61f2ce4_18.conda
+  sha256: 8714ca49a3752baa9298dee9862a08b370af8cc386269d2689d921dccc2b16b9
+  md5: e2ed9e6911d9afda288e442f2543413d
+  depends:
+  - python
+  - ros-humble-diagnostic-updater
+  - ros-humble-geometry-msgs
+  - ros-humble-rclcpp
+  - ros-humble-ros-workspace
+  - ros-humble-std-msgs
+  - ros-humble-twist-mux-msgs
+  - ros-humble-visualization-msgs
+  - ros2-distro-mutex 0.9.* humble_*
+  - libstdcxx >=14
+  - libgcc >=14
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - numpy >=1.23,<3
+  - python_abi 3.12.* *_cp312
+  license: Apache-2.0
+  run_exports: {}
+  size: 323734
+  timestamp: 1778994705344
+- conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-twist-mux-msgs-3.0.1-np2py312h61f2ce4_18.conda
+  sha256: b6a9814d86da9a2a9b36e4c6a451dd49d359eff75284c3787be5925ce9c5a406
+  md5: 3afd1614bab551a96ee4df1f3fc30363
+  depends:
+  - python
+  - ros-humble-action-msgs
+  - ros-humble-ros-workspace
+  - ros-humble-rosidl-default-runtime
+  - ros2-distro-mutex 0.9.* humble_*
+  - libstdcxx >=14
+  - libgcc >=14
+  - numpy >=1.23,<3
+  - python_abi 3.12.* *_cp312
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  license: Apache-2.0
+  run_exports: {}
+  size: 163410
+  timestamp: 1778823918788
 - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-twist-stamper-0.0.5-np2py312h61f2ce4_18.conda
   sha256: 0b927d90280808926b98e7287f608ea992b6a243ea1e10b2997a215fb7a39a63
   md5: f014342c0a0927c26a89dfc8cf329912
