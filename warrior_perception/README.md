@@ -13,6 +13,7 @@ Jetson bring-up / driver / network detail → [PERCEPTION_SETUP.md](PERCEPTION_S
 | [unilidar_sdk2/](unilidar_sdk2/) | vendored | provides `unitree_lidar_ros2` | Unitree SDK (C++ lib + ROS 2 driver). Cloned from `github.com/unitreerobotics/unilidar_sdk2`. |
 | [insta360_camera](insta360_camera/) | `ament_cmake` | `insta360_node` · `insta360.launch.py` | C++ V4L2 driver for Insta360 X4/X5 in UVC/webcam mode → `camera/image_raw`. |
 | [neural_engine](neural_engine/) | `ament_cmake` | `multitask_node`, `seg_viz_node` · `multitask.launch.py` | TensorRT multitask net (ResNet18): image → `ai/seg_mask` (lane) + `ai/detections`. Engine is per-Jetson, rebuilt with `trtexec`. |
+| [warrior_lane_detection](warrior_lane_detection/) | `ament_python` | `lane_segmentation` · `lane_segmentation.launch.py` | Lane mask → ground-projected lane / pothole / free clouds (depth + TF) for the Nav2 `lane_layer`. Mask from `neural_engine` (default) or a classic white test. |
 | [omnivision](omnivision/) | `ament_python` | see node table · `perception.launch.py` | 360° camera + LiDAR fusion: textured clouds, depth maps, overlays, mask-filtered obstacle clouds/scans, yaw-calibration GUIs. |
 
 ## Data flow
@@ -41,6 +42,26 @@ flowchart LR
 | `transformation_reconfigure` | Apply/store camera↔LiDAR yaw transform params |
 | `transformation_calibrator` | OpenCV trackbar calibration UI |
 | `transformation_gui` | PyQt5 slider calibration UI |
+
+## Lane detection
+
+`ros2 launch warrior_lane_detection lane_segmentation.launch.py` starts
+`multitask_node` + `lane_segmentation` (`mask_source:=neural`, default):
+
+```
+camera/image_raw ─► multitask_node ─► /ai/seg_mask (1280x640, same stamp)
+camera/image_raw + depth + /ai/seg_mask ─► lane_segmentation
+    ─► /perception/lane_points, pothole_points, lane_free_points, lane_mask
+```
+
+`lane_segmentation` only projects the network mask onto the ground (depth
++ TF, ±`ground_tolerance` of base_footprint) and splits potholes by shape.
+The engine's fixed sky / robot-body row crops are turned off in this launch
+because the ground test already handles them. Args: `engine_path:=`
+(default `share/neural_engine/models/resnet18.engine`, FP16, build it per Jetson:
+`trtexec --onnx=models/resnet18.onnx --saveEngine=models/resnet18.engine --fp16`), `image_topic:=`.
+`mask_source:=classic` falls back to the hand-tuned white test (no TensorRT);
+`igvc2027_lane_mission.launch.py` forwards `mask_source`.
 
 ## Build
 

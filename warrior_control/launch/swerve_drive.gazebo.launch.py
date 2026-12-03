@@ -37,7 +37,10 @@ def spawner(controller):
     return Node(
         package="controller_manager",
         executable="spawner",
-        arguments=[controller, "--controller-manager-timeout", "120"],
+        arguments=[controller, "--controller-manager-timeout", "120",
+                   # Activation waits for a sim step; Gazebo stalls while its
+                   # render context comes up (slow on Jetson): default 5 s fails.
+                   "--switch-timeout", "60"],
         output="screen",
     )
 

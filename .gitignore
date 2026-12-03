@@ -63,3 +63,6 @@ trt_calibration_images*
 
 # End of file
 
+
+# Per-Jetson TensorRT engine; regenerate with trtexec (see warrior_perception/README.md)
+warrior_perception/neural_engine/models/resnet18.engine

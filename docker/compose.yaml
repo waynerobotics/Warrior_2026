@@ -1,0 +1,60 @@
+# Warrior_2026 container for the robot (Jetson, L4T R36) or a dev PC.
+#
+#   docker compose -f docker/compose.yaml build
+#   docker compose -f docker/compose.yaml up -d
+#   docker compose -f docker/compose.yaml exec warrior warrior build
+#   docker compose -f docker/compose.yaml exec warrior warrior launch-real
+#   docker compose -f docker/compose.yaml exec warrior warrior camera
+#
+# GUI (RViz/Gazebo): run `xhost +local:` on the host first.
+name: warrior
+
+services:
+  warrior:
+    image: warrior-2026:humble
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        UID: ${WARRIOR_UID:-1000}
+        GID: ${WARRIOR_GID:-1000}
+        INSTALL_REALSENSE: ${INSTALL_REALSENSE:-false}
+    container_name: warrior
+
+    # DDS: host network for discovery with nodes outside the container, host
+    # IPC so Fast DDS shared memory works for camera frames.
+    network_mode: host
+    ipc: host
+
+    # USB auto-connect (CLAUDE.md rule 1): ports are discovered, never pinned,
+    # so mount all of /dev to see replugged Arduinos / SPARK MAXes / RealSense.
+    privileged: true
+    group_add:
+      # Host GIDs: dialout, video, plugdev, input, render. Check `getent group`.
+      - "20"
+      - "44"
+      - "46"
+      - "101"
+      - "104"
+
+    # Jetson GPU + Tegra GL libs. Remove on a machine without the NVIDIA
+    # container toolkit.
+    runtime: nvidia
+
+    environment:
+      DISPLAY: ${DISPLAY:-:0}
+      QT_X11_NO_MITSHM: "1"
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: all
+      ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-0}
+
+    volumes:
+      - ..:/ws
+      - /dev:/dev
+      - /run/udev:/run/udev:ro
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+
+    working_dir: /ws
+    stdin_open: true
+    tty: true
+    command: ["sleep", "infinity"]

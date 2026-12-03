@@ -1,6 +1,13 @@
 #!/usr/bin/env python3
 """ROS 2 wrapper: RGB (+ aligned depth) in, white-lane mask and ground clouds out.
 
+``mask_source`` picks where lane pixels come from:
+
+* ``neural`` (default): the neural_engine ``multitask_node`` lane
+  segmentation (``neural_mask_topic``, same stamp as the image). This node
+  only projects it onto the ground with depth + TF.
+* ``classic``: the hand-tuned brightness / top-hat test in segmentation.py.
+
 Besides the mono8 mask, two flat (z = 0) PointCloud2s in ``base_frame`` feed a
 Nav2 ObstacleLayer:
 
@@ -22,6 +29,7 @@ import message_filters
 import numpy as np
 import rclpy
 from cv_bridge import CvBridge
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from rclpy.time import Time
@@ -62,6 +70,8 @@ class LaneSegmentationNode(Node):
         self.declare_parameter('free_resolution', 0.2)
         self.declare_parameter('base_frame', 'base_footprint')
         self.declare_parameter('use_depth', True)
+        self.declare_parameter('mask_source', 'neural')
+        self.declare_parameter('neural_mask_topic', '/ai/seg_mask')
         self.declare_parameter('publish_debug', True)
 
         params = LaneParams(**{name: type(value)(self.get_parameter(name).value)
@@ -89,21 +99,35 @@ class LaneSegmentationNode(Node):
                                  self.on_info, qos_profile_sensor_data)
 
         image_topic = self.get_parameter('image_topic').value
-        if self.get_parameter('use_depth').value:
-            image_sub = message_filters.Subscriber(self, Image, image_topic,
-                                                   qos_profile=qos_profile_sensor_data)
-            depth_sub = message_filters.Subscriber(self, Image, self.get_parameter('depth_topic').value,
-                                                   qos_profile=qos_profile_sensor_data)
-            self.sync = message_filters.ApproximateTimeSynchronizer(
-                [image_sub, depth_sub], queue_size=5, slop=0.05)
-            self.sync.registerCallback(self.on_images)
+        self.mask_source = self.get_parameter('mask_source').value
+        if self.mask_source not in ('neural', 'classic'):
+            raise ValueError(f"mask_source must be 'neural' or 'classic', got {self.mask_source!r}")
+        use_depth = self.get_parameter('use_depth').value
+        topics = [image_topic]
+        if use_depth:
+            topics.append(self.get_parameter('depth_topic').value)
+        if self.mask_source == 'neural':
+            topics.append(self.get_parameter('neural_mask_topic').value)
+        if len(topics) == 1:
+            self.create_subscription(Image, image_topic, self.on_synced, qos_profile_sensor_data)
         else:
-            self.create_subscription(Image, image_topic, lambda m: self.on_images(m, None),
-                                     qos_profile_sensor_data)
+            # multitask_node publishes with the image stamp, but inference lags
+            # the camera, so keep enough frames queued to pair them.
+            subs = [message_filters.Subscriber(self, Image, t, qos_profile=qos_profile_sensor_data)
+                    for t in topics]
+            self.sync = message_filters.ApproximateTimeSynchronizer(subs, queue_size=15, slop=0.05)
+            self.sync.registerCallback(self.on_synced)
+        self.use_depth = use_depth
         self.have_info = False
         self.get_logger().info(
-            f'lane_segmentation: {image_topic} -> {self.get_parameter("mask_topic").value} '
-            f'(depth ground check: {self.get_parameter("use_depth").value})')
+            f'lane_segmentation [{self.mask_source}]: {" + ".join(topics)} -> '
+            f'{self.get_parameter("mask_topic").value} (depth ground check: {use_depth})')
+
+    def on_synced(self, image_msg, *rest):
+        rest = list(rest)
+        depth_msg = rest.pop(0) if self.use_depth else None
+        mask_msg = rest.pop(0) if self.mask_source == 'neural' else None
+        self.on_images(image_msg, depth_msg, mask_msg)
 
     def on_info(self, msg):
         # Prefer the rectified projection P; fall back to K if P is empty.
@@ -123,7 +147,7 @@ class LaneSegmentationNode(Node):
         tr = t.transform.translation
         return quaternion_matrix(t.transform.rotation), np.array([tr.x, tr.y, tr.z])
 
-    def on_images(self, image_msg, depth_msg):
+    def on_images(self, image_msg, depth_msg, mask_msg=None):
         if not self.have_info:
             return
         pose = self.camera_pose(image_msg)
@@ -135,7 +159,11 @@ class LaneSegmentationNode(Node):
             depth = self.bridge.imgmsg_to_cv2(depth_msg, desired_encoding='passthrough')
             if depth.dtype == np.uint16:  # RealSense driver publishes millimetres
                 depth = depth.astype(np.float32) * 1.e-3
-        lane, ground = self.segmenter.segment(rgb, *pose, depth)
+        if mask_msg is not None:
+            net = self.bridge.imgmsg_to_cv2(mask_msg, desired_encoding='mono8')
+            lane, ground = self.segmenter.segment_mask(net, *pose, depth, rgb)
+        else:
+            lane, ground = self.segmenter.segment(rgb, *pose, depth)
         out = self.bridge.cv2_to_imgmsg(lane, encoding='mono8')
         out.header = image_msg.header
         self.mask_pub.publish(out)
@@ -167,7 +195,7 @@ def main(args=None):
     node = LaneSegmentationNode()
     try:
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
         node.destroy_node()

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# warrior <task> [args...]  - run a pixi.toml task in the container (see `warrior list`)
+# warrior camera [args...]  - start the RealSense driver
+set -euo pipefail
+case "${1:-list}" in
+    camera) shift; exec /opt/warrior/realsense.sh "$@" ;;
+esac
+# shellcheck disable=SC1091
+source /opt/warrior/env.sh
+exec python3 /opt/warrior/tasks.py "$@"

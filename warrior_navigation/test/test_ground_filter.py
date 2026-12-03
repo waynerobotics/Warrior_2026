@@ -110,3 +110,29 @@ def test_low_flat_topped_box_is_not_mistaken_for_a_ramp():
     mask = obstacle_mask(np.vstack((ground, face, top)))
     assert np.count_nonzero(mask[:len(ground)]) < len(ground)*.001
     assert mask[-len(top):].mean() > .9
+
+
+def test_closed_form_planes_match_lapack():
+    from warrior_navigation.ground_filter import _solve_planes
+    rng = np.random.default_rng(7)
+    triples = rng.uniform(-6, 6, (200, 3, 3))
+    triples[0, :, :2] = [[1., 1.], [2., 2.], [3., 3.]]  # collinear: degenerate
+    determinant, planes = _solve_planes(triples)
+    design = np.concatenate((triples[..., :2], np.ones((200, 3, 1))), axis=2)
+    assert np.allclose(determinant, np.linalg.det(design), atol=1e-9)
+    assert np.isnan(planes[0]).all()
+    expected = np.linalg.solve(design[1:], triples[1:, :, 2:])[..., 0]
+    assert np.allclose(planes[1:], expected, atol=1e-9)
+
+
+def test_grouped_statistics_match_numpy():
+    from warrior_navigation.ground_filter import _grouped_median, _grouped_quantile
+    rng = np.random.default_rng(8)
+    groups = [np.sort(rng.normal(size=n)) for n in (3, 4, 5, 10, 37, 128)]
+    values = np.concatenate(groups)
+    counts = np.array([len(g) for g in groups])
+    starts = np.r_[0, np.cumsum(counts)[:-1]]
+    assert np.array_equal(_grouped_quantile(values, starts, counts, .15),
+                          [np.quantile(g, .15) for g in groups])
+    assert np.array_equal(_grouped_median(values, starts, counts),
+                          [np.median(g) for g in groups])

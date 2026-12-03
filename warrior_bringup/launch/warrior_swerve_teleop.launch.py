@@ -54,10 +54,15 @@ def generate_launch_description():
     # Real-robot description: loads the warrior_system/SwerveTopicBridge
     # ros2_control hardware (NOT the gazebo plugin).
     xacro_file = PathJoinSubstitution([desc_pkg, 'urdf', 'warrior.urdf.xacro'])
-    robot_description = Command(['xacro ', xacro_file])
+    robot_description = ParameterValue(Command(['xacro ', xacro_file]), value_type=str)
 
-    controllers_yaml = PathJoinSubstitution(
-        [control_pkg, 'config', 'warrior_controllers_real.yaml'])
+    # The GPS bringup passes a rewritten copy with enable_odom_tf=false.
+    controller_params_arg = DeclareLaunchArgument(
+        'controller_params_file',
+        default_value=PathJoinSubstitution(
+            [control_pkg, 'config', 'warrior_controllers_real.yaml']),
+        description='ros2_control controller YAML')
+    controllers_yaml = LaunchConfiguration('controller_params_file')
 
     joy_config = PathJoinSubstitution(
         [joy_pkg, 'config', 'joystick.yaml'])
@@ -124,6 +129,7 @@ def generate_launch_description():
 
     return LaunchDescription([
         joy_dev_arg,
+        controller_params_arg,
         robot_state_publisher,
         controller_manager,
         joint_state_broadcaster_spawner,

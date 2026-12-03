@@ -103,6 +103,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/giflib-5.2.2-ha257d8a_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/gl2ps-1.4.2-h36e74d4_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/glew-2.3.0-h71661d4_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/glfw-3.5.1-hb03c661_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/glib-2.90.0-h5e3c387_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/glib-tools-2.90.0-h3d503d9_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/glog-0.7.1-hbabe93e_0.conda
@@ -209,7 +210,6 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libignition-fuel-tools7-7.3.1-h57e43f7_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libignition-gazebo6-6.16.0-hd262665_6.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libignition-gui6-6.8.0-hd262665_4.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/libignition-math6-6.16.0-py312h2ec88d3_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libignition-msgs8-8.7.0-he6a73c2_16.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libignition-physics5-5.3.2-h1dcff68_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libignition-plugin1-1.4.0-h5888daf_0.conda
@@ -502,9 +502,6 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/pep517-0.13.0-pyhd8ed1ab_0.tar.bz2
       - conda: https://conda.anaconda.org/conda-forge/noarch/pluggy-1.7.0-pyh5ded981_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/ply-3.11-pyhd8ed1ab_3.conda
-      - conda: https://conda.anaconda.org/conda-forge/noarch/pybind11-3.0.4-pyh293190f_0.conda
-      - conda: https://conda.anaconda.org/conda-forge/noarch/pybind11-abi-11-hc364b38_1.conda
-      - conda: https://conda.anaconda.org/conda-forge/noarch/pybind11-global-3.0.4-pyh648e204_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/pycodestyle-2.15.0-pyh5ded981_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/pycparser-3.12-pyh5ded981_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/pydocstyle-6.3.0-pyhd8ed1ab_1.conda
@@ -537,6 +534,11 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/wayland-protocols-1.49-hd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/wslink-2.6.0-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-64/libignition-math6-6.17.0-py312h005af7a_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-64/librealsense-2.59.2-cpu_py312_h2c5e82c_0.conda
+      - conda: https://prefix.dev/conda-forge/noarch/pybind11-3.1.0-pyh293190f_0.conda
+      - conda: https://prefix.dev/conda-forge/noarch/pybind11-abi-12-hc364b38_0.conda
+      - conda: https://prefix.dev/conda-forge/noarch/pybind11-global-3.1.0-pyh648e204_0.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-ackermann-msgs-2.0.2-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-ackermann-steering-controller-2.53.1-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-action-msgs-1.2.2-np2py312h2ed9cc7_18.conda
@@ -739,6 +741,7 @@ environments:
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-nav2-voxel-grid-1.1.20-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-nav2-waypoint-follower-1.1.20-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-navigation2-1.1.20-np2py312h2ed9cc7_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-nmea-msgs-2.0.0-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-ompl-1.7.0-py312hb794ff0_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-orocos-kdl-vendor-0.2.5-np2py312h3ba0a76_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-osrf-pycommon-2.1.6-np2py312h2ed9cc7_18.conda
@@ -1017,6 +1020,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/giflib-5.2.2-h5dd31e5_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/gl2ps-1.4.2-hd9db0c5_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/glew-2.3.0-hf9dcc85_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/glfw-3.5.1-he30d5cf_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/glib-2.90.1-h3b7e126_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/glib-tools-2.90.1-hd8364ca_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/glog-0.7.1-h468a4a4_0.conda
@@ -1120,7 +1124,6 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libignition-fuel-tools7-7.3.1-h0c9e9d4_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libignition-gazebo6-6.16.0-he5db316_6.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libignition-gui6-6.8.0-hd491929_4.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libignition-math6-6.16.0-py312h1052c9f_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libignition-msgs8-8.7.0-h1553c52_16.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libignition-physics5-5.3.2-h6e9d2cb_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libignition-plugin1-1.4.0-h5ad3122_0.conda
@@ -1413,9 +1416,6 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/pep517-0.13.0-pyhd8ed1ab_0.tar.bz2
       - conda: https://conda.anaconda.org/conda-forge/noarch/pluggy-1.7.0-pyh5ded981_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/ply-3.11-pyhd8ed1ab_3.conda
-      - conda: https://conda.anaconda.org/conda-forge/noarch/pybind11-3.0.4-pyh293190f_0.conda
-      - conda: https://conda.anaconda.org/conda-forge/noarch/pybind11-abi-11-hc364b38_1.conda
-      - conda: https://conda.anaconda.org/conda-forge/noarch/pybind11-global-3.0.4-pyh648e204_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/pycodestyle-2.15.0-pyh5ded981_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/pycparser-3.12-pyh5ded981_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/pydocstyle-6.3.0-pyhd8ed1ab_1.conda
@@ -1447,6 +1447,11 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/tzdata-2026e-h5d301ff_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/wslink-2.6.0-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-aarch64/libignition-math6-6.17.0-py312h4d0e5e5_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-aarch64/librealsense-2.59.2-cpu_py313_hdf96705_0.conda
+      - conda: https://prefix.dev/conda-forge/noarch/pybind11-3.1.0-pyh293190f_0.conda
+      - conda: https://prefix.dev/conda-forge/noarch/pybind11-abi-12-hc364b38_0.conda
+      - conda: https://prefix.dev/conda-forge/noarch/pybind11-global-3.1.0-pyh648e204_0.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-ackermann-msgs-2.0.2-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-ackermann-steering-controller-2.53.1-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-action-msgs-1.2.2-np2py312h61f2ce4_18.conda
@@ -1649,6 +1654,7 @@ environments:
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-nav2-voxel-grid-1.1.20-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-nav2-waypoint-follower-1.1.20-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-navigation2-1.1.20-np2py312h61f2ce4_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-nmea-msgs-2.0.0-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-ompl-1.7.0-py312h7056948_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-orocos-kdl-vendor-0.2.5-np2py312h78fd680_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-osrf-pycommon-2.1.6-np2py312h61f2ce4_18.conda
@@ -3194,6 +3200,23 @@ packages:
   purls: []
   size: 492673
   timestamp: 1766373546677
+- conda: https://conda.anaconda.org/conda-forge/linux-64/glfw-3.5.1-hb03c661_0.conda
+  sha256: 2f46b0709d5122b37d65a039ad66ff9c756c31341a83ba216a3049700921b2b4
+  md5: 0508b01775886f89c7dbf9747a9d8b8f
+  depends:
+  - __glibc >=2.17,<3.0.a0
+  - libgcc >=14
+  - libxkbcommon >=1.13.2,<2.0a0
+  - wayland >=1.26.0,<2.0a0
+  - xorg-libx11 >=1.8.13,<2.0a0
+  - xorg-libxcursor >=1.2.3,<2.0a0
+  - xorg-libxi >=1.8.3,<2.0a0
+  - xorg-libxinerama >=1.1.6,<1.2.0a0
+  - xorg-libxrandr >=1.5.5,<2.0a0
+  license: Zlib
+  purls: []
+  size: 171191
+  timestamp: 1785586436676
 - conda: https://conda.anaconda.org/conda-forge/linux-64/glib-2.90.0-h5e3c387_0.conda
   sha256: 4d3ddb32831bbd89d4c1b5282930f70a1bf0e1210c772d2df4c13b3eb12f577f
   md5: 783f9086aaff57b304816dc67181e3f7
@@ -4731,23 +4754,6 @@ packages:
   purls: []
   size: 986784
   timestamp: 1770988956319
-- conda: https://conda.anaconda.org/conda-forge/linux-64/libignition-math6-6.16.0-py312h2ec88d3_1.conda
-  sha256: 38c85f20f32d37a0a2262eef6c09c97efe7ff04df3a2c2bd30285293437abaa4
-  md5: ed1fd379ef226914a4cef6e476b59b86
-  depends:
-  - __glibc >=2.17,<3.0.a0
-  - eigen
-  - libgcc >=14
-  - libignition-cmake2 >=2.17.3,<3.0a0
-  - libstdcxx >=14
-  - pybind11-abi 11
-  - python >=3.12,<3.13.0a0
-  - python_abi 3.12.* *_cp312
-  license: Apache-2.0
-  license_family: APACHE
-  purls: []
-  size: 1209003
-  timestamp: 1777838251169
 - conda: https://conda.anaconda.org/conda-forge/linux-64/libignition-msgs8-8.7.0-he6a73c2_16.conda
   sha256: e2a1823fbdb95d6634664e08f9855cbfba4195986960b55670926c0b14400a8c
   md5: 2efb8a787eeeed8d88cc8c544ce867ed
@@ -9313,6 +9319,22 @@ packages:
   purls: []
   size: 484212
   timestamp: 1766373411104
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/glfw-3.5.1-he30d5cf_0.conda
+  sha256: 1ee6498ed8ecab7327ab9eb884bbb5bd8672fb9fd933147108e1e3e65d80f1b9
+  md5: a5f2c8808e6a0a7f10052502b2d81aaa
+  depends:
+  - libgcc >=14
+  - libxkbcommon >=1.13.2,<2.0a0
+  - wayland >=1.26.0,<2.0a0
+  - xorg-libx11 >=1.8.13,<2.0a0
+  - xorg-libxcursor >=1.2.3,<2.0a0
+  - xorg-libxi >=1.8.3,<2.0a0
+  - xorg-libxinerama >=1.1.6,<1.2.0a0
+  - xorg-libxrandr >=1.5.5,<2.0a0
+  license: Zlib
+  purls: []
+  size: 175447
+  timestamp: 1785586454982
 - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/glib-2.90.1-h3b7e126_0.conda
   sha256: cf83e01137ed2515983811ece18b06104e5f800064f448bf6828d5c4e9b969a6
   md5: aab7caacb84ac038dd681fcdd755aa0f
@@ -10722,22 +10744,6 @@ packages:
   purls: []
   size: 1005446
   timestamp: 1770989010527
-- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libignition-math6-6.16.0-py312h1052c9f_1.conda
-  sha256: f7858436746a467531edb6c36d64fd918b58f9316729d9ac506cbac14eb14d2a
-  md5: d052d17d31481a231eb410d76414895a
-  depends:
-  - eigen
-  - libgcc >=14
-  - libignition-cmake2 >=2.17.3,<3.0a0
-  - libstdcxx >=14
-  - pybind11-abi 11
-  - python >=3.12,<3.13.0a0
-  - python_abi 3.12.* *_cp312
-  license: Apache-2.0
-  license_family: APACHE
-  purls: []
-  size: 1081190
-  timestamp: 1777837765661
 - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libignition-msgs8-8.7.0-h1553c52_16.conda
   sha256: 5c03aee57235842e753fc7557f62baf78bd03cbbbcd56db11fc8a444e067825a
   md5: 8d6609800f85a9da7341bfcd4458a419
@@ -14774,44 +14780,6 @@ packages:
   - pkg:pypi/ply?source=hash-mapping
   size: 49052
   timestamp: 1733239818090
-- conda: https://conda.anaconda.org/conda-forge/noarch/pybind11-3.0.4-pyh293190f_0.conda
-  sha256: f213f735f0c2b9bfcc1358c8bdeb0dfcf3614bf2c47aad68227dabea99b0e0d7
-  md5: 2e57132f130bffcb5a8b17092b2871bc
-  depends:
-  - python >=3.8
-  - pybind11-global ==3.0.4 *_0
-  - python
-  constrains:
-  - pybind11-abi ==11
-  license: BSD-3-Clause
-  license_family: BSD
-  purls:
-  - pkg:pypi/pybind11?source=compressed-mapping
-  size: 251088
-  timestamp: 1786199539429
-- conda: https://conda.anaconda.org/conda-forge/noarch/pybind11-abi-11-hc364b38_1.conda
-  sha256: 9e7fe12f727acd2787fb5816b2049cef4604b7a00ad3e408c5e709c298ce8bf1
-  md5: f0599959a2447c1e544e216bddf393fa
-  license: BSD-3-Clause
-  license_family: BSD
-  purls: []
-  size: 14671
-  timestamp: 1752769938071
-- conda: https://conda.anaconda.org/conda-forge/noarch/pybind11-global-3.0.4-pyh648e204_0.conda
-  sha256: 25e887672e68188a5fa899efdc116acb01d689989493342aac05781ec1f09b81
-  md5: e594cb485091100204e0b77cb5709896
-  depends:
-  - python >=3.8
-  - __unix
-  - python
-  constrains:
-  - pybind11-abi ==11
-  license: BSD-3-Clause
-  license_family: BSD
-  purls:
-  - pkg:pypi/pybind11-global?source=compressed-mapping
-  size: 244363
-  timestamp: 1786199539429
 - conda: https://conda.anaconda.org/conda-forge/noarch/pycodestyle-2.15.0-pyh5ded981_0.conda
   sha256: a1a7373d58dcff0570da5f8b5834b0fc9474a09dd27602c9621c126dc018342a
   md5: 6ac7726367d7b5b7378630d2e0ef94e6
@@ -15222,6 +15190,26 @@ packages:
   - pkg:pypi/zipp?source=compressed-mapping
   size: 24791
   timestamp: 1792622774790
+- conda: https://prefix.dev/conda-forge/linux-64/libignition-math6-6.17.0-py312h005af7a_0.conda
+  sha256: ca7d1bb520aaad53f17797d98f3f9ffb282fd9626413fb0f5fb6a8669f596914
+  md5: ec27c43154cdde6743d3ffd77b77fba4
+  depends:
+  - __glibc >=2.17,<3.0.a0
+  - eigen
+  - libgcc >=15
+  - libignition-cmake2 >=2.19.0,<3.0a0
+  - libstdcxx >=15
+  - pybind11-abi 12
+  - python >=3.12,<3.13.0a0
+  - python_abi 3.12.* *_cp312
+  license: Apache-2.0
+  license_family: APACHE
+  purls: []
+  run_exports:
+    weak:
+    - libignition-math6 >=6.17.0,<7.0a0
+  size: 1292706
+  timestamp: 1795383180133
 - conda: https://prefix.dev/conda-forge/linux-64/libpython-3.12.16-ha57cdbe_0_cpython.conda
   sha256: 71126cad347dfd1be645b1207baa3729e64f055edb5f785dadeb84872480a015
   md5: e1442492859319edcd76293a2488156e
@@ -15235,6 +15223,28 @@ packages:
     - libpython >=3.12,<4.0a0
   size: 8763999
   timestamp: 1793015475617
+- conda: https://prefix.dev/conda-forge/linux-64/librealsense-2.59.2-cpu_py312_h2c5e82c_0.conda
+  sha256: 91fb392b58d2ffad1a5da09e6d4b9f927ee1a49fb65105cc7243c3d309e1f460
+  md5: 9bc4e230a8c701cfac186abb1df88dca
+  depends:
+  - nlohmann_json
+  - libgcc >=15
+  - __glibc >=2.17,<3.0.a0
+  - libstdcxx >=15
+  - libopengl >=1.7.0,<2.0a0
+  - glfw >=3.5.1,<4.0a0
+  - libudev1 >=257.13
+  - libgl >=1.7.0,<2.0a0
+  - pybind11-abi ==12
+  - libusb >=1.0.30,<2.0a0
+  - libglu >=9.0.3,<9.1.0a0
+  license: Apache-2.0 AND MIT AND BSD-2-Clause AND BSD-3-Clause
+  purls: []
+  run_exports:
+    weak:
+    - librealsense >=2.59.2,<2.59.3.0a0
+  size: 9660207
+  timestamp: 1795187846663
 - conda: https://prefix.dev/conda-forge/linux-64/python-3.12.16-h5f976f7_0_cpython.conda
   sha256: a40188b47c3995bc42a33820be4d780af5c11cc295409413fb925549f0abfe92
   md5: bef9f5422e5246840497b4ae3d968001
@@ -15268,6 +15278,89 @@ packages:
     - python
   size: 22997826
   timestamp: 1793015501085
+- conda: https://prefix.dev/conda-forge/linux-aarch64/libignition-math6-6.17.0-py312h4d0e5e5_0.conda
+  sha256: 124dee3146f30b2b1086faeffdfbc0a7478ed68dacc999747fc6f4a322c3990b
+  md5: 02b8ca0fa695ab371bc59e801322f89a
+  depends:
+  - eigen
+  - libgcc >=15
+  - libignition-cmake2 >=2.19.0,<3.0a0
+  - libstdcxx >=15
+  - pybind11-abi 12
+  - python >=3.12,<3.13.0a0
+  - python_abi 3.12.* *_cp312
+  license: Apache-2.0
+  license_family: APACHE
+  purls: []
+  run_exports:
+    weak:
+    - libignition-math6 >=6.17.0,<7.0a0
+  size: 1178365
+  timestamp: 1795382530443
+- conda: https://prefix.dev/conda-forge/linux-aarch64/librealsense-2.59.2-cpu_py313_hdf96705_0.conda
+  sha256: 029d23315235dcf7924cee9b77eb2ee287d30429ef06ea3d2e49ec90308ed253
+  md5: 9835800cbd90f5654493ad132c6fac94
+  depends:
+  - nlohmann_json
+  - libgcc >=15
+  - libstdcxx >=15
+  - glfw >=3.5.1,<4.0a0
+  - libudev1 >=257.13
+  - libglu >=9.0.3,<9.1.0a0
+  - pybind11-abi ==12
+  - libusb >=1.0.30,<2.0a0
+  - libopengl >=1.7.0,<2.0a0
+  - libgl >=1.7.0,<2.0a0
+  license: Apache-2.0 AND MIT AND BSD-2-Clause AND BSD-3-Clause
+  purls: []
+  run_exports:
+    weak:
+    - librealsense >=2.59.2,<2.59.3.0a0
+  size: 9973815
+  timestamp: 1795187758313
+- conda: https://prefix.dev/conda-forge/noarch/pybind11-3.1.0-pyh293190f_0.conda
+  sha256: 54ea7a186ccf7ef2c98d3cc29c1c68ddffff0d74bc3321ebb22a56e91e1c3aa9
+  md5: 5aa0ad32112cbfc1cf0f2b3c600be4a5
+  depends:
+  - python >=3.9
+  - pybind11-global ==3.1.0 *_0
+  - python
+  constrains:
+  - pybind11-abi ==12
+  license: BSD-3-Clause
+  license_family: BSD
+  purls:
+  - pkg:pypi/pybind11?source=hash-mapping
+  run_exports: {}
+  size: 254992
+  timestamp: 1786200320545
+- conda: https://prefix.dev/conda-forge/noarch/pybind11-abi-12-hc364b38_0.conda
+  sha256: 3947ff5c277aea280489bdad25d793e7294a07ea36f22a4840a867b9bae36151
+  md5: 09aeb0e36d083ddb10904928445191fb
+  license: BSD-3-Clause
+  license_family: BSD
+  purls: []
+  run_exports:
+    weak:
+    - pybind11-abi ==12
+  size: 18612
+  timestamp: 1786200320545
+- conda: https://prefix.dev/conda-forge/noarch/pybind11-global-3.1.0-pyh648e204_0.conda
+  sha256: 684d30c86f505916b44f205b8f5a153b1779df462233ce380b39f777d82126aa
+  md5: 534548c7e6102ae9a408957380937b52
+  depends:
+  - python >=3.9
+  - __unix
+  - python
+  constrains:
+  - pybind11-abi ==12
+  license: BSD-3-Clause
+  license_family: BSD
+  purls:
+  - pkg:pypi/pybind11-global?source=hash-mapping
+  run_exports: {}
+  size: 247376
+  timestamp: 1786200320545
 - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-ackermann-msgs-2.0.2-np2py312h2ed9cc7_18.conda
   sha256: 35c389d712bae156517b807b751f0d1855a399b3e86481ffa592141eb4e2358a
   md5: 021c772948baceb0376aec781292e34d
@@ -19648,6 +19741,26 @@ packages:
   license: Apache-2.0
   size: 23223
   timestamp: 1779002327667
+- conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-nmea-msgs-2.0.0-np2py312h2ed9cc7_18.conda
+  sha256: 502284499bbe51597953b0f761e025033b99f46e53f48b99fd78448893545f89
+  md5: 35427cfb570278044173b8402ab94241
+  depends:
+  - python
+  - ros-humble-builtin-interfaces
+  - ros-humble-ros-workspace
+  - ros-humble-rosidl-default-runtime
+  - ros-humble-std-msgs
+  - ros2-distro-mutex 0.9.* humble_*
+  - libstdcxx >=14
+  - libgcc >=14
+  - __glibc >=2.17,<3.0.a0
+  - numpy >=1.23,<3
+  - python_abi 3.12.* *_cp312
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 142412
+  timestamp: 1778996908263
 - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-ompl-1.7.0-py312hb794ff0_18.conda
   sha256: 525e9cdbc6b9644eb4c251fe045e163c465e7506d6c6c5e7be2fa0b465eb8d8d
   md5: 10f06ccc3ba5c5b98effb384460b103e
@@ -28390,6 +28503,25 @@ packages:
   license: Apache-2.0
   size: 23278
   timestamp: 1778997813297
+- conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-nmea-msgs-2.0.0-np2py312h61f2ce4_18.conda
+  sha256: f78f114a268a012b15c24d5fd4e078cbab5e9b721649e3484fce1b0df1e45f98
+  md5: b3ff73f5d035d61e5835cefb4e5a9351
+  depends:
+  - python
+  - ros-humble-builtin-interfaces
+  - ros-humble-ros-workspace
+  - ros-humble-rosidl-default-runtime
+  - ros-humble-std-msgs
+  - ros2-distro-mutex 0.9.* humble_*
+  - libstdcxx >=14
+  - libgcc >=14
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - python_abi 3.12.* *_cp312
+  - numpy >=1.23,<3
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 146479
+  timestamp: 1778823899626
 - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-ompl-1.7.0-py312h7056948_18.conda
   sha256: a9fc6adb7e47cedadda8cb3ff3f58ddad7aab847fbca3956a7425b3f07cbd0ca
   md5: 43c8ddcbbff2127cfe5c2a7dccf14bb2

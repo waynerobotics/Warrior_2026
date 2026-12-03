@@ -214,6 +214,7 @@ All `*_sim` / `*_real` wrappers just pre-set `robot_type` on `main.launch.py`.
 | [swerve_sim.launch.py](launch/swerve_sim.launch.py) | `main` w/ `robot_type:=swerve_sim` | sim |
 | [swerve_nav_sim.launch.py](launch_wrappers/swerve_nav_sim.launch.py) | Swerve simulation + Twist stamper + odom-relative Nav2 + Nav2 RViz | sim |
 | [swerve_gps_nav_sim.launch.py](launch_wrappers/swerve_gps_nav_sim.launch.py) | Swerve simulation + dual EKF/navsat + mapless GPS Nav2 + YAML mission | sim |
+| [swerve_gps_nav_real.launch.py](launch_wrappers/swerve_gps_nav_real.launch.py) | Real teleop + Unitree L2 lidar + Xsens MTi-680G + the same dual EKF/navsat; Nav2/mission opt-in (see [Real GPS navigation](#real-gps-navigation)) | real |
 | [diff_sim.launch.py](launch/diff_sim.launch.py) | `main` w/ `robot_type:=diff_sim` | sim |
 | [warrior_real.launch.py](launch/warrior_real.launch.py) | `main` w/ `robot_type:=warrior_real` | real |
 | [warrior.launch.py](launch/warrior.launch.py) | legacy differential-drive bringup; controller parameters are disabled (see limitations below) | real |
@@ -272,6 +273,50 @@ flowchart LR
 - Prereqs: 12 V on, ~7 `/dev/ttyACM*` connected, steering calibrated, **Xbox pad paired before launch** (joy_node blocks).
 - Pad mapping + deadman/turbo: `warrior_joy/config/joystick.yaml`.
 - Description: `warrior.urdf.xacro` (real SwerveTopicBridge HW); controllers: `warrior_control/config/warrior_controllers_real.yaml`.
+
+## Real GPS navigation
+
+`pixi run launch-gps-real` (= `swerve_gps_nav_real.launch.py`) runs the
+GPS-simulation pipeline on the robot. Only the plant and the sensor drivers
+change; localization, obstacle scan and Nav2 are the same nodes and configs.
+
+| Simulation | Real robot | Topics (identical) |
+|---|---|---|
+| Gazebo + ros2_control | `warrior_swerve_teleop.launch.py` (includes `warrior_driver` + pad) | `/odom`, `/cmd_vel_stamped` |
+| Gazebo lidar | `unitree_l2_lidar` (UDP) | `/unilidar/cloud` in `unilidar_lidar` |
+| `warrior_mti680g_sim` | `xsens_mti_ros2_driver` ([config](config/xsens_mti680g_real.yaml)) + `warrior_localization/xsens_gnss_adapter` | `/imu/data` in `imu_frame`; `/gnss` in `gnss_antenna_frame`; `/gnss/velocity` in `gnss_enu` |
+
+Safety defaults: `navigation:=false` (sensors + EKFs + RViz only) and
+`autostart_waypoints:=false`. Typical sequence:
+
+```bash
+pixi run launch-gps-real                                   # drive by pad, watch /odometry/global
+pixi run ros2 launch warrior_bringup swerve_gps_nav_real.launch.py navigation:=true
+pixi run ros2 launch warrior_bringup swerve_gps_nav_real.launch.py navigation:=true autostart_waypoints:=true \
+    waypoint_file:=/path/to/real_waypoints.yaml
+```
+
+Prerequisites:
+
+- **Lidar network.** The main L2 is `192.168.1.62` and streams to
+  `192.168.1.2:6201`. The robot NIC is `eno1` (not `enp2s0` as the driver
+  comments say). One-off: `sudo ip addr add 192.168.1.2/24 dev eno1`. Persistent:
+  `sudo nmcli con modify "Wired connection 1" +ipv4.addresses 192.168.1.2/24 && sudo nmcli con up "Wired connection 1"`.
+- **GNSS fix.** Indoors the MTi reports 0 satellites; `/gnss` has
+  `status: -1`, `/gnss/velocity` and `/odometry/gps` stay silent, and
+  `navigation:=true` times out. Go outside with open sky.
+- **Antenna lever arm.** The driver config never writes the device
+  (`enable_deviceConfig: false`). The MTi's own INS uses its stored GNSS lever
+  arm; set it once in MT Manager to the measured IMU→antenna offset, and keep
+  `warrior_description/config/mti680g.yaml` (`imu_xyz`, `antenna_xyz`) in sync
+  with the real mounting.
+- **Heading.** With the MTi-680G's default `General_RTK` filter profile (no
+  magnetometer; the device's current profile was not checked), yaw converges
+  only after the robot drives under GNSS. Expect the map heading to settle
+  after the first few metres of driving.
+- **No RTK corrections yet.** The upstream NTRIP client
+  (`third_party/xsens_mti_driver/src/ntrip`) is `COLCON_IGNORE`d: it uses Boost
+  APIs removed from our environment. Plain GNSS is metre-level.
 
 ## Config
 

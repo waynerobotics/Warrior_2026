@@ -95,3 +95,15 @@ live in [CLAUDE.md](CLAUDE.md) → *USB auto-connect — known issues and rules*
      (`sparkmax::make_enable_telemetry_frame()` + `SparkMaxSession::tx_loop`).
      The old REV-connect workaround is no longer needed.
 </content>
+- **2026-11-29** — Added the Xsens MTi-680G (USB converter `2639:0301`,
+  enumerates as `/dev/ttyUSB*`, streams MTData2 at 921600) through the
+  upstream `xsens_mti_ros2_driver` (`third_party/xsens_mti_driver`, branch
+  `ros2` @ `909dc42`). Discovery: keep `scan_for_devices: true`. The
+  Xsens scanner (`XsScanner::scanPorts`, `ignoreNonXsensDevices=true`)
+  opens only ports whose USB parent has the Xsens vendor ID, and skips
+  `/dev/ttyS*`. It never probes the swerve Arduinos or SPARK MAX ttyACMs,
+  and no port path is pinned (rule 1). Gotcha found while testing: the MTi UTC
+  clock is unset without a GNSS fix, so `time_option: 0` (device UTC) can't
+  be trusted; use `time_option: 2` (host time). Also `pub_transform` must
+  be false, because it broadcasts `world -> imu_frame`, a second parent in the
+  TF tree. Config: `warrior_bringup/config/xsens_mti680g_real.yaml`.

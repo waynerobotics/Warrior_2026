@@ -51,6 +51,26 @@ def test_ground_stripe_detected_and_raised_white_rejected():
     assert false_positive.sum() < 0.05 * near.sum(), false_positive.sum()
 
 
+def test_neural_mask_is_projected_and_off_ground_rejected():
+    import cv2
+    seg, rgb, depth, rotation, translation, stripe = render(post=3.0)
+    _, ground = seg.segment(rgb, rotation, translation, depth)
+    # Network output: the stripe plus a false blob on the raised post, at
+    # network resolution (1280x640, stretched like neural_engine).
+    net = (stripe | (rgb[..., 0] == 245)).astype(np.uint8) * 255
+    net = cv2.resize(net, (1280, 640), interpolation=cv2.INTER_NEAREST)
+    lane, ground2 = seg.segment_mask(net, rotation, translation, depth, rgb)
+    assert lane.shape == (H, W)
+    assert (ground2 == ground).all()
+    near = stripe & ground
+    assert (lane[near] > 0).mean() > 0.8
+    false_positive = (lane > 0) & ~stripe
+    assert false_positive.sum() < 0.05 * near.sum(), false_positive.sum()
+    points = seg.ground_points(lane, 0.05)
+    # A one-row resize bleed at the post's foot may land on the ground.
+    assert len(points) and (np.abs(points[:, 1]) < 0.15).mean() > 0.9
+
+
 def test_flat_ground_fallback_without_depth():
     seg, rgb, _, rotation, translation, stripe = render()
     lane, ground = seg.segment(rgb, rotation, translation, None)
