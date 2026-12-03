@@ -107,3 +107,15 @@ live in [CLAUDE.md](CLAUDE.md) → *USB auto-connect — known issues and rules*
   be trusted; use `time_option: 2` (host time). Also `pub_transform` must
   be false, because it broadcasts `world -> imu_frame`, a second parent in the
   TF tree. Config: `warrior_bringup/config/xsens_mti680g_real.yaml`.
+- **2026-12-03** — `third_party/xsens_mti_driver` was committed without its
+  build files: the vendored `.gitignore` has `*.txt` and the root one has
+  `Makefile`, so `CMakeLists.txt` (driver + ntrip), `LICENSE.txt`,
+  `README.txt` and the four `lib/xspublic/**/Makefile` never reached git and
+  a clean clone could not build the driver (`pixi run build`, and with it
+  every `launch-*` task, failed). Restored them from upstream `909dc42`
+  (every other vendored file is byte-identical to upstream) with
+  `git add -f`; once tracked, the ignore rules no longer apply. When
+  re-vendoring, check `git status --ignored third_party/`. Local change to
+  the driver's `CMakeLists.txt`: its test links the Pixi environment's
+  prebuilt GTest instead of `ament_add_gtest`, whose `gtest_vendor` sources
+  do not compile with conda GCC 15 (same fix as `warrior_costmap_plugins`).
