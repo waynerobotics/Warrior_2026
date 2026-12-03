@@ -232,7 +232,6 @@ current swerve/GPS simulation runtime checks:
 
 | Entry point | Known problem |
 |---|---|
-| `warrior_auto.launch.py` | Unfinished stub: returns `None` instead of a `LaunchDescription`. Use the dedicated Nav2/GPS wrappers. |
 | `diff_sim.launch.py` | Its controller launcher searches for worlds in `warrior_description/worlds`, which does not exist, and references a missing RViz file. |
 | `warrior_real.launch.py` / `warrior.launch.py` | Controller YAML is disabled, so controller types cannot load; the RViz path is also missing. Use the swerve entry points in the quick-start table. |
 
