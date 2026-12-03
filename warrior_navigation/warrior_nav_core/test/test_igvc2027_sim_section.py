@@ -9,7 +9,7 @@ import pytest
 import yaml
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 GAZEBO = ROOT / 'warrior_simulation' / 'warrior_gazebo'
 WORLD = ET.parse(
     GAZEBO / 'worlds' / 'igvc2027_no_mans_land.world').getroot().find('world')
@@ -43,7 +43,7 @@ def test_gps_goals_match_world_datum_order_and_visual_markers():
         f'+lon_0={datum.findtext("longitude_deg")} '
         f'+h_0={datum.findtext("elevation")}')
     route = yaml.safe_load(
-        (ROOT / 'warrior_navigation' / 'config' /
+        (ROOT / 'warrior_navigation' / 'warrior_nav_core' / 'config' /
          'igvc2027_no_mans_land_waypoints.yaml').read_text())['waypoints']
     assert len(route) == len(EXPECTED_GOALS)
     for index, (waypoint, expected) in enumerate(zip(route, EXPECTED_GOALS), 1):
@@ -69,7 +69,7 @@ def test_route_has_two_legs_beyond_the_lidar_range():
 def test_goals_are_clear_and_barrel_rows_can_be_bypassed():
     """A witness path checks geometry, not Nav2's ability to find or follow it."""
     params = yaml.safe_load(
-        (ROOT / 'warrior_navigation' / 'config' /
+        (ROOT / 'warrior_navigation' / 'warrior_nav_core' / 'config' /
          'nav2_gps_sim_params.yaml').read_text())
     footprint = yaml.safe_load(params['local_costmap']['local_costmap'][
         'ros__parameters']['footprint'])

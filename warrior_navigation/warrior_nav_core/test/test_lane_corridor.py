@@ -8,7 +8,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from warrior_navigation.lane_corridor import (  # noqa: E402
+from warrior_nav_core.lane_corridor import (  # noqa: E402
     CorridorPlanner, LaneMemory, wrap)
 
 HALF = 3.66 / 2
@@ -139,7 +139,7 @@ def test_lane_end_stops_goals_instead_of_driving_off_course():
 
 
 def test_unsupported_open_ground_allowed_only_when_requested():
-    from warrior_navigation.lane_corridor import CorridorParams
+    from warrior_nav_core.lane_corridor import CorridorParams
     mem = LaneMemory()
     mem.update(grid(-2, 20, -4, 4), np.empty((0, 2)), FREE_HALF)
     assert CorridorPlanner().choose(mem, 0.0, 0.0, 0.0) is None
@@ -147,7 +147,7 @@ def test_unsupported_open_ground_allowed_only_when_requested():
 
 
 def test_trail_rejects_ground_already_driven():
-    from warrior_navigation.lane_corridor import Trail
+    from warrior_nav_core.lane_corridor import Trail
     t = Trail(spacing=0.5, radius=1.9, skip=2.5, keep=60.0)
     for k in range(21):                    # drove 0 -> 10 m along x
         t.add(0.5 * k, 0.0)
@@ -160,7 +160,7 @@ def test_trail_rejects_ground_already_driven():
 
 
 def test_planner_never_picks_a_goal_behind_on_the_trail():
-    from warrior_navigation.lane_corridor import CorridorParams, Trail
+    from warrior_nav_core.lane_corridor import CorridorParams, Trail
     mem = straight_lane()
     planner = CorridorPlanner(CorridorParams(max_turn=math.pi))
     trail = Trail()

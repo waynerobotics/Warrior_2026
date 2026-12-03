@@ -553,7 +553,7 @@ def main():
     boundary=json.loads((HERE/'reference'/'p37_boundary.geojson').read_text())
     scene=build(config,boundary['geometry'])
     (HERE/'scene.json').write_text(json.dumps(scene,indent=2)+'\n')
-    nav=ROOT/'warrior_navigation'/'config'
+    nav=ROOT/'warrior_navigation'/'warrior_nav_core'/'config'
     profile = dict(world_name='igvc2027_autonav.world',
                    spawn_x=scene['spawn'][0], spawn_y=scene['spawn'][1],
                    spawn_z=scene['spawn'][2], spawn_yaw=scene['spawn'][5],

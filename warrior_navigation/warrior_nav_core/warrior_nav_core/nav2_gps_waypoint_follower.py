@@ -17,7 +17,7 @@ from robot_localization.srv import FromLL
 from tf2_ros import Buffer, TransformException, TransformListener
 from visualization_msgs.msg import Marker, MarkerArray
 
-from warrior_navigation.waypoint_utils import (
+from warrior_nav_core.waypoint_utils import (
     costmap_allows_goal,
     load_waypoints,
     next_navigation_goal,

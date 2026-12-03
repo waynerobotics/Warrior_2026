@@ -56,7 +56,7 @@ class GpsWaypointManager(Node):
         # Handle waypoint file path
         if not waypoint_file:
             waypoint_file = os.path.join(
-                get_package_share_directory('warrior_navigation'),
+                get_package_share_directory('warrior_nav_core'),
                 'config',
                 'real_waypoints.yaml'
             )

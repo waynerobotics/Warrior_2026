@@ -38,7 +38,7 @@ from std_msgs.msg import Bool, ColorRGBA, Float64, String
 from tf2_ros import Buffer, TransformException, TransformListener
 from visualization_msgs.msg import Marker, MarkerArray
 
-from warrior_navigation.lane_corridor import (
+from warrior_nav_core.lane_corridor import (
     CorridorParams, CorridorPlanner, LaneMemory, Trail, wrap)
 
 

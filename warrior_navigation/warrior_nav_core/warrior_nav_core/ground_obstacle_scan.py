@@ -12,7 +12,7 @@ from sensor_msgs.msg import LaserScan, PointCloud2
 from sensor_msgs_py import point_cloud2
 from tf2_ros import Buffer, TransformException, TransformListener
 
-from warrior_navigation.ground_filter import obstacle_mask
+from warrior_nav_core.ground_filter import obstacle_mask
 
 
 def cloud_xyz(cloud):

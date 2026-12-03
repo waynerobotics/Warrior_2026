@@ -12,7 +12,7 @@ from sensor_msgs_py import point_cloud2
 from std_msgs.msg import Header
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from warrior_navigation.ground_obstacle_scan import (  # noqa: E402
+from warrior_nav_core.ground_obstacle_scan import (  # noqa: E402
     cloud_xyz, laser_ranges, transform_xyz,
 )
 

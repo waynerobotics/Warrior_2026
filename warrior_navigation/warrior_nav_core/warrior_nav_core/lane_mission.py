@@ -26,8 +26,8 @@ from robot_localization.srv import FromLL
 from std_msgs.msg import Bool, Float64, String
 from tf2_ros import Buffer, TransformException, TransformListener
 
-from warrior_navigation.mission_logic import Mission, MissionParams
-from warrior_navigation.waypoint_utils import load_waypoints
+from warrior_nav_core.mission_logic import Mission, MissionParams
+from warrior_nav_core.waypoint_utils import load_waypoints
 
 
 def yaw_of(q):

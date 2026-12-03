@@ -293,7 +293,7 @@ global_costmap:
         inflation_radius: 0.8
       always_send_full_costmap: True
 
-# Launch files supply the installed map path from the warrior_navigation
+# Launch files supply the installed map path from the warrior_nav_core
 # package share. Keep this portable params file free of user/workspace paths.
 map_server:
   ros__parameters:

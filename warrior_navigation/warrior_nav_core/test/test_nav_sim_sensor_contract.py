@@ -7,12 +7,12 @@ import pytest
 import yaml
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_nav_sim_costmaps_consume_ground_filtered_obstacles():
     parameters = yaml.safe_load(
-        (ROOT / 'warrior_navigation/config/nav2_sim_params.yaml').read_text())
+        (ROOT / 'warrior_navigation/warrior_nav_core/config/nav2_sim_params.yaml').read_text())
     for name in ('local_costmap', 'global_costmap'):
         scan = parameters[name][name]['ros__parameters']['obstacle_layer']['scan']
         assert scan['topic'] == '/navigation/scan'
@@ -43,7 +43,7 @@ def test_nav_sim_starts_ground_filter_and_waits_for_its_scan(monkeypatch):
     assert len(filters) == 1
     kwargs, node = filters[0]
     assert node in entities
-    assert kwargs['package'] == 'warrior_navigation'
+    assert kwargs['package'] == 'warrior_nav_core'
     assert dict(kwargs['remappings']) == {
         'cloud_in': '/unilidar/cloud', 'scan': '/navigation/scan',
     }

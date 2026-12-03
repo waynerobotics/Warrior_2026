@@ -12,7 +12,7 @@ import yaml
 
 
 def generate_launch_description():
-    navigation = Path(get_package_share_directory('warrior_navigation')) / 'config'
+    navigation = Path(get_package_share_directory('warrior_nav_core')) / 'config'
     bringup = Path(get_package_share_directory('warrior_bringup')) / 'launch'
     profile = yaml.safe_load((navigation / 'igvc2027_autonav_sim.yaml').read_text())
     profile['waypoint_file'] = str(navigation / profile['waypoint_file'])

@@ -26,7 +26,7 @@ def test_gps_sim_retains_custom_controller_parameters_and_assigns_tf_to_ekf(tmp_
     custom = tmp_path / 'custom_controllers.yaml'
     custom.write_text(yaml.safe_dump(source))
     original = custom.read_bytes()
-    root = Path(__file__).resolve().parents[2]
+    root = Path(__file__).resolve().parents[3]
     spec = importlib.util.spec_from_file_location(
         'gps_sim_launch', root / 'warrior_bringup/launch_wrappers/swerve_gps_nav_sim.launch.py')
     module = importlib.util.module_from_spec(spec)

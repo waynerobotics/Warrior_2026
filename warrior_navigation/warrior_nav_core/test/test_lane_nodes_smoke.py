@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 @pytest.fixture
@@ -22,7 +22,7 @@ def ros():
 
 
 def test_lane_follower_node_constructs(ros):
-    from warrior_navigation.lane_follower import LaneFollower
+    from warrior_nav_core.lane_follower import LaneFollower
     node = LaneFollower()
     assert node.enabled
     node.destroy_node()
@@ -30,8 +30,8 @@ def test_lane_follower_node_constructs(ros):
 
 def test_lane_mission_node_constructs(ros):
     from rclpy.parameter import Parameter
-    from warrior_navigation import lane_mission
-    waypoints = ROOT / 'warrior_navigation/config/igvc2027_autonav_nml_waypoints.yaml'
+    from warrior_nav_core import lane_mission
+    waypoints = ROOT / 'warrior_navigation/warrior_nav_core/config/igvc2027_autonav_nml_waypoints.yaml'
 
     class Probe(lane_mission.LaneMission):
         def __init__(self):
@@ -55,7 +55,7 @@ def test_lane_mission_node_constructs(ros):
 def test_travel_heading_turns_at_most_max_step_per_goal():
     import math
     pytest.importorskip('rclpy')
-    from warrior_navigation.lane_follower import steer_heading
+    from warrior_nav_core.lane_follower import steer_heading
     step = math.radians(20)
     h = 0.0
     for _ in range(4):   # goals always at the fan edge, 70 deg off

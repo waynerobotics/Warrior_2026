@@ -9,7 +9,7 @@ import pytest
 import yaml
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 GAZEBO = ROOT / 'warrior_simulation' / 'warrior_gazebo'
 WORLD = ET.parse(GAZEBO / 'worlds' / 'competition.world').getroot().find('world')
 SPAWN = (17.0, 3.0)
@@ -26,7 +26,7 @@ def _world_route():
         f'+lon_0={datum.findtext("longitude_deg")} '
         f'+h_0={datum.findtext("elevation")}')
     route = yaml.safe_load(
-        (ROOT / 'warrior_navigation' / 'config' /
+        (ROOT / 'warrior_navigation' / 'warrior_nav_core' / 'config' /
          'no_mans_land_waypoints.yaml').read_text())['waypoints']
     points = []
     for waypoint in route:

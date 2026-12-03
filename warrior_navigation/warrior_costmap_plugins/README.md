@@ -5,14 +5,14 @@ Nav2 costmap layers for Warrior.
 ## LaneLayer
 
 `warrior_costmap_plugins::LaneLayer` turns white lane paint detected by
-[warrior_lane_detection](../warrior_perception/warrior_lane_detection/) into
+[warrior_lane_detection](../../warrior_perception/warrior_lane_detection/) into
 costmap cost. It has two modes.
 
 **Hard boundary (`lethal: true`).** The robot never crosses a line, but it
 can get stuck: the planner fails whenever the robot centre is already inside
 the band (`Starting point in lethal space`), recoveries spin and back up, and
 gaps in the remembered paint become the only way through. Not used in
-[nav2_gps_sim_params.yaml](../warrior_navigation/config/nav2_gps_sim_params.yaml);
+[nav2_gps_sim_params.yaml](../warrior_nav_core/config/nav2_gps_sim_params.yaml);
 see below.
 
 - A cell on the paint is `LETHAL_OBSTACLE` (254).
@@ -28,7 +28,7 @@ see below.
   the lane is narrower than it really is.
 
 **High but passable (`lethal: false`, the default).** Used twice in
-[nav2_gps_sim_params.yaml](../warrior_navigation/config/nav2_gps_sim_params.yaml),
+[nav2_gps_sim_params.yaml](../warrior_nav_core/config/nav2_gps_sim_params.yaml),
 so the planner always prefers driving over a pothole to crossing a line:
 
 - `lane_layer` (lane lines, `/perception/lane_points`): `lane_cost` 252, the
@@ -36,7 +36,7 @@ so the planner always prefers driving over a pothole to crossing a line:
   half-width), then 0 over 0.5 m. The planner always has a solution, and a
   line is crossed only when there is no other way at all.
 - `pothole_layer` (`/perception/pothole_points`, which
-  [warrior_lane_detection](../warrior_perception/warrior_lane_detection/)
+  [warrior_lane_detection](../../warrior_perception/warrior_lane_detection/)
   splits off from the lines by blob shape): `lane_cost` 120 out to 0.6 m,
   then 0 over 0.3 m.
 

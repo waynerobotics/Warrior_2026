@@ -13,7 +13,7 @@ from pyproj import Proj
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from warrior_navigation.waypoint_utils import (  # noqa: E402
+from warrior_nav_core.waypoint_utils import (  # noqa: E402
     costmap_allows_goal,
     load_waypoints,
     next_navigation_goal,
@@ -121,7 +121,7 @@ def test_costmap_respects_footprint_cost_unknown_outside_and_rotated_origin():
 
 @pytest.fixture
 def follower_class():
-    from warrior_navigation.nav2_gps_waypoint_follower import Nav2GpsWaypointFollower
+    from warrior_nav_core.nav2_gps_waypoint_follower import Nav2GpsWaypointFollower
     return Nav2GpsWaypointFollower
 
 

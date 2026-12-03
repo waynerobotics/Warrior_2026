@@ -35,7 +35,7 @@ def generate_launch_description():
 
     warrior_bringup = FindPackageShare('warrior_bringup')
     warrior_control = FindPackageShare('warrior_control')
-    warrior_navigation = FindPackageShare('warrior_navigation')
+    warrior_nav_core = FindPackageShare('warrior_nav_core')
     nav2_bringup = FindPackageShare('nav2_bringup')
 
     sim = IncludeLaunchDescription(
@@ -70,7 +70,7 @@ def generate_launch_description():
     )
 
     obstacle_scan = Node(
-        package='warrior_navigation',
+        package='warrior_nav_core',
         executable='ground_obstacle_scan',
         name='navigation_obstacle_scan',
         output='screen',
@@ -204,7 +204,7 @@ def generate_launch_description():
         DeclareLaunchArgument(
             'params_file',
             default_value=PathJoinSubstitution(
-                [warrior_navigation, 'config', 'nav2_sim_params.yaml']
+                [warrior_nav_core, 'config', 'nav2_sim_params.yaml']
             ),
             description='Full path to the odom-relative Nav2 parameter file',
         ),

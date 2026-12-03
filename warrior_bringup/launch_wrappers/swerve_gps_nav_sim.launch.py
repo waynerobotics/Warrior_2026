@@ -67,7 +67,7 @@ def generate_launch_description():
         remappings=[('cmd_vel_in', '/cmd_vel'), ('cmd_vel_out', '/cmd_vel_stamped')],
     )
     obstacle_scan = Node(
-        package='warrior_navigation', executable='ground_obstacle_scan',
+        package='warrior_nav_core', executable='ground_obstacle_scan',
         name='navigation_obstacle_scan', output='screen',
         parameters=[{
             'use_sim_time': use_sim_time,
@@ -107,7 +107,7 @@ def generate_launch_description():
         }],
     )
     follower = Node(
-        package='warrior_navigation', executable='nav2_gps_waypoint_follower',
+        package='warrior_nav_core', executable='nav2_gps_waypoint_follower',
         name='nav2_gps_waypoint_follower', output='screen',
         condition=IfCondition(LaunchConfiguration('autostart_waypoints')),
         parameters=[{
@@ -159,9 +159,9 @@ def generate_launch_description():
         ('autostart_waypoints', 'true', 'Start the YAML mission after Nav2 activation'),
         ('intermediate_goal_distance', '20.0',
          'Subgoal distance; keep below half the global costmap width minus margin'),
-        ('waypoint_file', share('warrior_navigation', 'config', 'igvc2027_no_mans_land_waypoints.yaml'),
+        ('waypoint_file', share('warrior_nav_core', 'config', 'igvc2027_no_mans_land_waypoints.yaml'),
          'YAML containing waypoints: latitude, longitude, yaw (ENU radians)'),
-        ('params_file', share('warrior_navigation', 'config', 'nav2_gps_sim_params.yaml'),
+        ('params_file', share('warrior_nav_core', 'config', 'nav2_gps_sim_params.yaml'),
          'Nav2 mapless GPS simulation parameters'),
         ('controller_params_file', share('warrior_control', 'config', 'warrior_controllers_sim.yaml'),
          'Controller YAML; odometry TF is disabled so the local EKF owns it'),

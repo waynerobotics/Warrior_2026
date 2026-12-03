@@ -6,7 +6,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from warrior_navigation.mission_logic import Mission, MissionParams  # noqa: E402
+from warrior_nav_core.mission_logic import Mission, MissionParams  # noqa: E402
 
 NML = [(0.0, 30.0), (0.0, 17.0), (0.0, 12.5), (0.0, 0.0)]   # entrance -> exit, heading south
 

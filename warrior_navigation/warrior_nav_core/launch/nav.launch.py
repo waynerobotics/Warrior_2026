@@ -22,7 +22,7 @@ def launch_setup(context, *args, **kwargs):
     simulation = use_sim.perform(context).lower() == 'true'
     waypoint_file = LaunchConfiguration('waypoint_file').perform(context)
 
-    warrior_nav_pkg = get_package_share_directory('warrior_navigation')
+    warrior_nav_pkg = get_package_share_directory('warrior_nav_core')
     gps_localization_pkg = get_package_share_directory('gps_localization')
 
     practice_waypoints_file = os.path.join(
@@ -72,7 +72,7 @@ def launch_setup(context, *args, **kwargs):
     selected_waypoint_file = waypoint_files[waypoint_file]
     
     nav2_gps_waypoint_node = Node(
-        package='warrior_navigation',
+        package='warrior_nav_core',
         executable='nav2_gps_waypoint_follower',
         name='nav2_gps_waypoint_follower',
         output='screen',
@@ -114,7 +114,7 @@ def generate_launch_description():
         'gps_localizatoin waypoints: competition_gps, practice_gps'
     )
 
-    warrior_nav = FindPackageShare('warrior_navigation')
+    warrior_nav = FindPackageShare('warrior_nav_core')
     nav2_bringup = FindPackageShare('nav2_bringup')
 
     nav2_params_file = PathJoinSubstitution([

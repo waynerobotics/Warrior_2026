@@ -1,6 +1,6 @@
 """Ground must disappear without erasing nearby obstacles on pitched roads."""
 import numpy as np
-from warrior_navigation.ground_filter import estimate_ground_plane, obstacle_mask
+from warrior_nav_core.ground_filter import estimate_ground_plane, obstacle_mask
 
 
 def test_sloping_road_and_barrels_are_separated():
@@ -113,7 +113,7 @@ def test_low_flat_topped_box_is_not_mistaken_for_a_ramp():
 
 
 def test_closed_form_planes_match_lapack():
-    from warrior_navigation.ground_filter import _solve_planes
+    from warrior_nav_core.ground_filter import _solve_planes
     rng = np.random.default_rng(7)
     triples = rng.uniform(-6, 6, (200, 3, 3))
     triples[0, :, :2] = [[1., 1.], [2., 2.], [3., 3.]]  # collinear: degenerate
@@ -126,7 +126,7 @@ def test_closed_form_planes_match_lapack():
 
 
 def test_grouped_statistics_match_numpy():
-    from warrior_navigation.ground_filter import _grouped_median, _grouped_quantile
+    from warrior_nav_core.ground_filter import _grouped_median, _grouped_quantile
     rng = np.random.default_rng(8)
     groups = [np.sort(rng.normal(size=n)) for n in (3, 4, 5, 10, 37, 128)]
     values = np.concatenate(groups)

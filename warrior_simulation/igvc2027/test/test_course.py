@@ -270,7 +270,7 @@ def test_rule_dimensions_and_ramp_collision_are_physical(scene):
 
 def test_spawn_and_every_nml_target_are_connected_for_the_configured_robot(scene):
     """Grid search establishes a geometric witness, not Nav2 driving success."""
-    params = yaml.safe_load((ROOT / "warrior_navigation/config/nav2_gps_sim_params.yaml").read_text())
+    params = yaml.safe_load((ROOT / "warrior_navigation/warrior_nav_core/config/nav2_gps_sim_params.yaml").read_text())
     radius = params["local_costmap"]["local_costmap"]["ros__parameters"]["robot_radius"]
     bodies = [o for o in scene["objects"] if o["role"] == "barrel" and o["collision"]]
     targets = [scene["spawn"][:2], *scene["course"]["nml_waypoints_enu"]]
@@ -313,7 +313,7 @@ def test_waypoint_export_and_simulator_profile_share_datum_and_spawn(scene, tmp_
         assert actual[:2] == pytest.approx(target, abs=0.001)
         assert actual[2] == pytest.approx(surface_height(target), abs=0.001)
         assert gps["yaw"] == pytest.approx(expected_yaw)
-    nav = ROOT / "warrior_navigation/config"
+    nav = ROOT / "warrior_navigation/warrior_nav_core/config"
     stored = yaml.safe_load((nav / "igvc2027_autonav_nml_waypoints.yaml").read_text())
     assert stored["waypoints"] == mission, "Regenerate the checked-in GPS mission"
     profile = yaml.safe_load((nav / "igvc2027_autonav_sim.yaml").read_text())
@@ -348,7 +348,7 @@ def test_historical_registration_preserves_the_2027_shape_and_scale(scene):
 
 
 def test_long_leg_diagnostic_keeps_the_real_endpoints_beyond_lidar_range(scene):
-    filename = ROOT / "warrior_navigation/config/igvc2027_autonav_long_leg.yaml"
+    filename = ROOT / "warrior_navigation/warrior_nav_core/config/igvc2027_autonav_long_leg.yaml"
     mission = yaml.safe_load(filename.read_text())["waypoints"]
     assert len(mission) == 2
     converter = compiler.geographic_transform(scene["datum"])
@@ -426,14 +426,14 @@ def test_painted_lines_remain_above_the_actual_ground_mesh(scene):
 def test_reference_lap_targets_are_reachable_by_the_robot_body(scene):
     """Blind centreline sampling once put lap target 15 inside a no-man's-land
     drum and others against curve drums; Nav2 then failed with no valid path."""
-    params = yaml.safe_load((ROOT / "warrior_navigation/config/nav2_gps_sim_params.yaml").read_text())
+    params = yaml.safe_load((ROOT / "warrior_navigation/warrior_nav_core/config/nav2_gps_sim_params.yaml").read_text())
     radius = params["global_costmap"]["global_costmap"]["ros__parameters"]["robot_radius"]
     assert compiler.ROBOT_RADIUS_M == radius
     course = scene["course"]
     drums, nml = course["barrel_centers_enu"], course["nml_waypoints_enu"]
     need = radius + compiler.DRUM_RADIUS_M + compiler.LAP_CLEARANCE_M
     # Check the committed YAML, not only the function, so a stale file fails.
-    lap_file = ROOT / "warrior_navigation/config/igvc2027_autonav_reference_lap.yaml"
+    lap_file = ROOT / "warrior_navigation/warrior_nav_core/config/igvc2027_autonav_reference_lap.yaml"
     converter = compiler.geographic_transform(scene["datum"])
     lap = [list(converter.transform(w["longitude"], w["latitude"], w["altitude"])[:2])
            for w in yaml.safe_load(lap_file.read_text())["waypoints"]]
