@@ -8,7 +8,7 @@ Path planning + GPS waypoint following. The current stacks are:
 3. **Custom A\*** — in-package planner / recovery / pure-pursuit controller
    (`compute_path_to_pose` + `recovery_manager` + `follow_path`).
 
-ament_python. Heavily simulation-oriented (TurtleBot3 Gazebo) — see [Staleness](#staleness).
+ament_python. See [Staleness](#staleness).
 
 ## Warrior Nav2 simulation
 
@@ -110,21 +110,14 @@ flowchart LR
 ## Launch — [launch/](launch/)
 
 The Warrior MTi-680G simulation entrypoints are the bringup wrappers listed
-above. The older GPS/complex-path launchers below spawn a separate TurtleBot
-model and retain its legacy sensor configuration.
+above.
 
 | File | Stack | Notes |
 |---|---|---|
 | [swerve_nav_sim.launch.py](../warrior_bringup/launch_wrappers/swerve_nav_sim.launch.py) | **Nav2** | Recommended Warrior simulation entry point; base simulation + Twist stamper + odom-relative Nav2 + RViz. |
 | [swerve_gps_nav_sim.launch.py](../warrior_bringup/launch_wrappers/swerve_gps_nav_sim.launch.py) | **Nav2 GPS** | Four-waypoint 2027 schematic simulation, fused localization, filtered lidar, and GPS mission. |
 | [nav.launch.py](launch/nav.launch.py) | **Nav2** | Standalone navigation for an already running Warrior base: dual EKF localization + Nav2 navigation servers + Twist stamper + GPS follower. Defaults to `real_waypoints.yaml`; AMCL and SLAM stay disabled because the EKF owns `map → odom`. |
-| [nav2_gps_waypoint_follower.launch.py](launch/nav2_gps_waypoint_follower.launch.py) | **Nav2** | Gazebo + EKF + SLAM + nav2_bringup + follower. |
-| [gps_waypoint_follower.launch.py](launch/gps_waypoint_follower.launch.py) | **custom A\*** | Gazebo + EKF + SLAM + costmap + `path_to_pose_server` + `recovery_manager` + `follow_path` + `gps_waypoint_manager`. |
-| [complex_path.launch.py](launch/complex_path.launch.py) | **custom A\*** | Gazebo + EKF + SLAM + costmap + RViz + planner/recovery/follow_path. |
-| [nav2_complex_path.launch.py](launch/nav2_complex_path.launch.py) | **Nav2** | Gazebo + EKF + SLAM + nav2_bringup + RViz. |
 | [costmap.launch.py](launch/costmap.launch.py) | shared | Standalone global+local `nav2_costmap_2d` + lifecycle manager. |
-| [turtlebot3_world_gps.launch.py](launch/turtlebot3_world_gps.launch.py) | sim | TurtleBot3 Gazebo world + spawn. ⚠️ sim-only. |
-| [spawn_turtlebot3_gps.launch.py](launch/spawn_turtlebot3_gps.launch.py) | sim | Spawn TB3 burger + gz bridges. ⚠️ sim-only. |
 
 After `pixi run build`, run ROS commands inside `pixi shell`:
 
@@ -162,11 +155,9 @@ Shared helper: [utils/gps_utils.py](utils/gps_utils.py) (`latLonYaw2Geopose`, qu
 | [igvc2027_no_mans_land_waypoints.yaml](config/igvc2027_no_mans_land_waypoints.yaml) | Simulated GPS targets for the separate 2027 schematic approximation. |
 | [nav2_params.yaml](config/nav2_params.yaml) | Nav2 bringup params. |
 | [costmaps_only.yaml](config/costmaps_only.yaml) | Standalone costmap params (costmap.launch.py). |
-| [real_waypoints.yaml](config/real_waypoints.yaml) | **Real-robot** GPS waypoints (default for `nav.launch.py`). |
+| [real_waypoints.yaml](config/real_waypoints.yaml) | **Real-robot** GPS waypoints (default for `nav.launch.py`, `waypoint_follower`, `gps_waypoint_manager`). |
 | [practice_waypoints.yaml](config/practice_waypoints.yaml) | Practice-field waypoints. |
 | [demo_waypoints.yaml](config/demo_waypoints.yaml) | Demo waypoints. |
-| [turtlebot_sim_waypoints.yaml](config/turtlebot_sim_waypoints.yaml) | TB3 Gazebo waypoints. |
-| [turtlebot3_burger_gps_bridge.yaml](config/turtlebot3_burger_gps_bridge.yaml) | gz↔ROS bridge for sim. |
 | [maps/gz_world_save.yaml](maps/gz_world_save.yaml) | Saved Gazebo-world occupancy map. |
 
 **Waypoint yaml format:**
@@ -183,6 +174,4 @@ waypoints:
 - [logged_waypoint_follower.py](warrior_navigation/logged_waypoint_follower.py)
   imports `warrior_navigation.gps_utils`, but `gps_utils.py` lives under
   [utils/](utils/) — relies on the install layout flattening it; fragile.
-- TurtleBot3 launch files (`turtlebot3_world_gps`, `spawn_turtlebot3_gps`,
-  `*complex_path`) are **simulation-only** and need the TB3 Gazebo packages.
 - `package.xml` description/maintainer/license are TODO placeholders.

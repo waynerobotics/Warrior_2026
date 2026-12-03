@@ -139,7 +139,7 @@ flowchart LR
 
 | Package | What it does | README |
 |---|---|---|
-| [warrior_bringup](warrior_bringup/) | Top-level launchers (sim, real, turtlebot variants) + systemd unit | [README](warrior_bringup/README.md) |
+| [warrior_bringup](warrior_bringup/) | Top-level launchers (sim, real) + systemd unit | [README](warrior_bringup/README.md) |
 | [warrior_control](warrior_control/) | Swerve / diff drive controllers, kinematics | [README](warrior_control/README.md) |
 | [warrior_costmap_plugins](warrior_costmap_plugins/) | Nav2 costmap layers: `LaneLayer` (camera lane lines at the highest passable cost, potholes at a lower one, so the planner drives over a pothole before crossing a line) | [README](warrior_costmap_plugins/README.md) |
 | [warrior_description](warrior_description/) | URDF / xacro / meshes | [README](warrior_description/README.md) |

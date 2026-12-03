@@ -31,7 +31,6 @@ worlds get launched.
 | `map1ramp.world` | Practice map with a ramp |
 | `empty.world` | Bare ground + sun — controller / gate smoke tests |
 | `empty_test.world` | Empty variant for plugin debugging |
-| `turtlebot3_world_gps.world` | TurtleBot3 world + GPS — default for `turtlebot_sim` |
 
 The 2027 training world follows the four-marker pattern from the
 [2027 rules schematic, page 11](https://gl-systems-technology.net/uploads/3/4/7/2/34727963/igvc_2027_rules_version_7_july_26.pdf).
@@ -51,7 +50,6 @@ Run `pixi run launch-gps-sim` from the workspace root; see the
   `first_2015_trash_can`, `stop_sign`
 - track / scene: `igvc_track`, `sonoma_raceway`, `ramp`, `waypoint_flag`,
   `oak_tree`, `pine_tree`, `ground_plane`, `sun`
-- robot: `turtlebot3_burger_gps`
 
 Discovery: the sim launch
 ([warrior_control/launch/swerve_drive.gazebo.launch.py](../../warrior_control/launch/swerve_drive.gazebo.launch.py))

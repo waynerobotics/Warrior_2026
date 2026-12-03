@@ -17,7 +17,7 @@ class AprilTagGPSBridge(Node):
         
         # Settings
         self.robot_name = 'robot1'
-        self.burger_tag_id = 0  # Robot tag
+        self.robot_tag_id = 0  # Robot tag
         self.master_tag_id = 1  # Reference tag
         self.tag_size = 0.1875  # meters
         
@@ -81,7 +81,7 @@ class AprilTagGPSBridge(Node):
         
         # Find our tags
         for tag in tags:
-            if tag.tag_id == self.burger_tag_id:
+            if tag.tag_id == self.robot_tag_id:
                 robot_tag = tag
                 # Draw robot tag in cyan
                 corners = tag.corners.astype(int)

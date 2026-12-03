@@ -58,7 +58,7 @@ class GpsWaypointManager(Node):
             waypoint_file = os.path.join(
                 get_package_share_directory('warrior_navigation'),
                 'config',
-                'turtlebot_sim_waypoints.yaml'
+                'real_waypoints.yaml'
             )
             self.get_logger().info(f'No waypoint file specified, using default: {waypoint_file}')
         

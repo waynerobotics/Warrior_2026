@@ -36,7 +36,6 @@ ros-humble-ros2-controllers = "*"
 ros-humble-slam-toolbox = "*"
 ros-humble-teleop-twist-joy = "*"
 ros-humble-teleop-twist-keyboard = "*"
-ros-humble-turtlebot3-gazebo = "*"
 ros-humble-twist-stamper = "*"
 ros-humble-xacro = "*"
 

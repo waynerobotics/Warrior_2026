@@ -1,6 +1,6 @@
 # warrior_joy
 
-Gamepad → `cmd_vel`. Three launch variants for different downstream consumers.
+Gamepad → `cmd_vel`. Two launch variants for different downstream consumers.
 See the [workspace README](../README.md) for context.
 
 ```mermaid
@@ -9,7 +9,6 @@ flowchart LR
     JOY --> MUX{launch variant}
     MUX -->|joy_swerve| SW["joy_swerve → /cmd_vel_stamped (TwistStamped)"]
     MUX -->|joy_2stick| DS["joy_2stick → left_cmd_vel,<br/>right_cmd_vel (Twist)"]
-    MUX -->|joy_turtle| TT["teleop_twist_joy → cmd_vel"]
 ```
 
 ## Launchers
@@ -18,10 +17,9 @@ flowchart LR
 |---|---|---|---|
 | [joy_swerve.launch.py](launch/joy_swerve.launch.py) | `joy_node` + `joy_swerve` | `/cmd_vel_stamped` (`TwistStamped`) | swerve drive (sim) |
 | [joy_2stick.launch.py](launch/joy_2stick.launch.py) | `joy_node` + `joy_2stick` | `left_cmd_vel`, `right_cmd_vel` (`Twist`) | tank/diff (one stick per side) |
-| [joy_turtle.launch.py](launch/joy_turtle.launch.py) | `joy_node` + `teleop_twist_joy` | `cmd_vel` | TurtleBot3 / generic teleop |
 
 The swerve command uses the controller's standard absolute topic;
-the tank/diff and generic teleop topics remain relative and can be remapped or
+the tank/diff topics remain relative and can be remapped or
 namespaced at launch.
 
 ## Nodes
@@ -31,10 +29,10 @@ namespaced at launch.
 | `joy_swerve` | `axes[1]` → `linear.x`, `axes[4]` → `angular.z` | [joy_swerve.py](warrior_joy/joy_swerve.py) |
 | `joy_2stick` | `axes[1]` → left `linear.x`, `axes[4]` → right `linear.x` | [joy_2stick.py](warrior_joy/joy_2stick.py) |
 
-`joy_turtle` uses stock `teleop_twist_joy` driven by
-[config/joystick.yaml](config/joystick.yaml).
+The real-robot teleop path uses stock `teleop_twist_joy` driven by
+[config/joystick.yaml](config/joystick.yaml) (see below).
 
-## Pad mapping (`teleop_twist_joy` / joy_turtle)
+## Pad mapping (`teleop_twist_joy`)
 
 From [config/joystick.yaml](config/joystick.yaml):
 

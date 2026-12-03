@@ -216,8 +216,6 @@ All `*_sim` / `*_real` wrappers just pre-set `robot_type` on `main.launch.py`.
 | [swerve_gps_nav_sim.launch.py](launch_wrappers/swerve_gps_nav_sim.launch.py) | Swerve simulation + dual EKF/navsat + mapless GPS Nav2 + YAML mission | sim |
 | [diff_sim.launch.py](launch/diff_sim.launch.py) | `main` w/ `robot_type:=diff_sim` | sim |
 | [warrior_real.launch.py](launch/warrior_real.launch.py) | `main` w/ `robot_type:=warrior_real` | real |
-| [turtlebot_sim.launch.py](launch/turtlebot_sim.launch.py) | `main` w/ `robot_type:=turtlebot_sim` | sim |
-| [turtlebot_real.launch.py](launch/turtlebot_real.launch.py) | `main` w/ `robot_type:=turtlebot_real` | real |
 | [warrior.launch.py](launch/warrior.launch.py) | legacy differential-drive bringup; controller parameters are disabled (see limitations below) | real |
 | [warrior.gazebo.launch.py](launch/warrior.gazebo.launch.py) | DEPRECATED — controller launch + joy + teleop_twist_joy | sim |
 | [warrior.real.launch.py](launch/warrior.real.launch.py) | unused variant of teleop (driver include commented out) | real |
@@ -235,7 +233,6 @@ current swerve/GPS simulation runtime checks:
 | `warrior_auto.launch.py` | Unfinished stub: returns `None` instead of a `LaunchDescription`. Use the dedicated Nav2/GPS wrappers. |
 | `diff_sim.launch.py` | Its controller launcher searches for worlds in `warrior_description/worlds`, which does not exist, and references a missing RViz file. |
 | `warrior_real.launch.py` / `warrior.launch.py` | Controller YAML is disabled, so controller types cannot load; the RViz path is also missing. Use the swerve entry points in the quick-start table. |
-| `turtlebot_sim.launch.py` | The spawner requires `TURTLEBOT3_MODEL=burger` in the environment. Its syntax conflict is repaired, but the legacy simulation has not been validated end to end. |
 
 ### main.launch.py dispatch
 
@@ -244,15 +241,13 @@ flowchart LR
     M[main.launch.py] -->|swerve_sim| A[warrior_control/swerve_drive.gazebo.launch.py]
     M -->|diff_sim| B[warrior_control/diff_drive.gazebo.launch.py]
     M -->|warrior_real| C[warrior.launch.py]
-    M -->|turtlebot_sim| D[warrior_navigation/turtlebot3_world_gps.launch.py]
-    M -->|turtlebot_real| E[turtlebot3_bringup/robot.launch.py]
 ```
 
 ### main.launch.py arguments
 
 | Arg | Default | Choices |
 |---|---|---|
-| `robot_type` | `swerve_sim` | `swerve_sim`, `diff_sim`, `warrior_real`, `turtlebot_sim`, `turtlebot_real` |
+| `robot_type` | `swerve_sim` | `swerve_sim`, `diff_sim`, `warrior_real` |
 | `world_name` | `competition.world` | any `.world` (swerve world dir = warrior_gazebo) |
 | `use_sim_time` | `true` | `true`, `false` |
 | `namespace` | (empty) | string (multi-robot) |
@@ -287,7 +282,7 @@ flowchart LR
 | [config/swerve_gz_bridge.yaml](config/swerve_gz_bridge.yaml) / [swerve_rosgz_bridge.yaml](config/swerve_rosgz_bridge.yaml) | per-joint gz cmd_vel bridges (legacy) |
 
 rviz configs in [rviz/](rviz/): `warrior.nav2.rviz`, `warrior.gazebo.rviz`,
-`warrior.real.rviz`, `turtle_nav.rviz`.
+`warrior.real.rviz`.
 
 ## Launch on boot (systemd)
 

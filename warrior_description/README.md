@@ -114,5 +114,5 @@ local copy.
   uses this to disable controller TF while its local EKF owns that transform.
 - [CMakeLists.txt](CMakeLists.txt) installs `launch urdf meshes xacro rviz config`.
   The live generic bridge yamls remain in `warrior_bringup`.
-- `urdf/robot/*.urdf`, `urdf/warrior*.urdf`, `urdf/turtlebot3_burger_gps.urdf`
+- `urdf/robot/*.urdf`, `urdf/warrior*.urdf`
   are pre-generated / legacy static URDFs, not produced by the current xacro tree.

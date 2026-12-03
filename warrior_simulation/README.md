@@ -43,8 +43,8 @@ ros2 launch warrior_bringup swerve_sim.launch.py world_name:=empty.world
 ros2 launch warrior_bringup diff_sim.launch.py   world_name:=competition.world
 ```
 
-Default worlds: `competition.world` (swerve_sim), `empty.world` (diff_sim),
-`turtlebot3_world_gps.world` (turtlebot_sim). Full world list →
+Default worlds: `competition.world` (swerve_sim), `empty.world` (diff_sim).
+Full world list →
 [warrior_gazebo/README.md](warrior_gazebo/README.md).
 
 ## Build

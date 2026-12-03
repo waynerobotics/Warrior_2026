@@ -31,7 +31,7 @@ global_costmap:
     origin_x: -25.0
     origin_y: -25.0
 
-    robot_radius: 0.105  # TB3 Burger-ish; adjust if needed
+    robot_radius: 0.75  # Warrior; matches nav2_params.yaml
 
     update_frequency: 2.0
     publish_frequency: 2.0
@@ -72,7 +72,7 @@ local_costmap:
     width: 3
     height: 3
 
-    robot_radius: 0.105
+    robot_radius: 0.75
 
     update_frequency: 10.0
     publish_frequency: 10.0
