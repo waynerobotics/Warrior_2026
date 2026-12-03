@@ -116,7 +116,7 @@ above.
 |---|---|---|
 | [swerve_nav_sim.launch.py](../../warrior_bringup/launch_wrappers/swerve_nav_sim.launch.py) | **Nav2** | Recommended Warrior simulation entry point; base simulation + Twist stamper + odom-relative Nav2 + RViz. |
 | [swerve_gps_nav_sim.launch.py](../../warrior_bringup/launch_wrappers/swerve_gps_nav_sim.launch.py) | **Nav2 GPS** | Four-waypoint 2027 schematic simulation, fused localization, filtered lidar, and GPS mission. |
-| [nav.launch.py](launch/nav.launch.py) | **Nav2** | Standalone navigation for an already running Warrior base: dual EKF localization + Nav2 navigation servers + Twist stamper + GPS follower. Defaults to `real_waypoints.yaml`; AMCL and SLAM stay disabled because the EKF owns `map → odom`. |
+| [nav.launch.py](launch/nav.launch.py) | **Nav2** | Standalone navigation for an already running Warrior base: dual EKF localization + Nav2 navigation servers + Twist stamper + GPS follower. `waypoint_file` is `practice_nav`, `real_nav` (default, `real_waypoints.yaml`) or `demo_nav`; AMCL and SLAM stay disabled because the EKF owns `map → odom`. |
 | [costmap.launch.py](launch/costmap.launch.py) | shared | Standalone global+local `nav2_costmap_2d` + lifecycle manager. |
 
 After `pixi run build`, run ROS commands inside `pixi shell`:
@@ -168,9 +168,9 @@ waypoints:
 
 ## Staleness
 
-- **Broken `console_scripts`** in [setup.py](setup.py): `direct_path_generator`,
-  `map_robot_pose`, `linear_path_controller`, `astar_planner` — **no source files
-  exist**; `colcon build` installs them but they fail to run.
+- [setup.py](setup.py) keeps `direct_path_generator`, `map_robot_pose`,
+  `linear_path_controller` and `astar_planner` as commented-out
+  `console_scripts`; their source files no longer exist.
 - [logged_waypoint_follower.py](warrior_nav_core/logged_waypoint_follower.py)
   imports `warrior_nav_core.gps_utils`, but `gps_utils.py` lives under
   [utils/](utils/) — relies on the install layout flattening it; fragile.
