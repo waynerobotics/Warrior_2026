@@ -3,6 +3,17 @@
 ROS 2 stack for Wayne Robotics' 2026 IGVC entry. The Pixi lock targets Linux
 `x86_64` and `aarch64` with **ROS 2 Humble** + **Gazebo Fortress**.
 
+<table>
+  <tr>
+    <td width="47%"><img src="docs/images/igvc2027_gazebo.jpg" alt="Warrior in the Gazebo IGVC 2027 AutoNav course"></td>
+    <td width="53%"><img src="docs/images/igvc2027_rviz.jpg" alt="RViz: Nav2 costmap and planned path through the no-man's-land drums"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>IGVC 2027 AutoNav course in Gazebo (<code>pixi run launch-igvc2027-gazebo</code>)</sub></td>
+    <td align="center"><sub>RViz: Nav2 costmap and planned path through the no-man's-land drums</sub></td>
+  </tr>
+</table>
+
 ## Quick start
 
 The development environment is managed by [Pixi](https://pixi.sh). Do not
