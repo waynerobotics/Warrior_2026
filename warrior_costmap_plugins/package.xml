@@ -7,7 +7,7 @@
     Nav2 costmap layers for Warrior. LaneLayer turns camera-detected white
     lane paint into a high but passable cost.
   </description>
-  <maintainer email="yihaocai007@gmail.com">Charlescai123</maintainer>
+  <maintainer email="yihaocai007@gmail.com">Yihao Cai</maintainer>
   <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>

@@ -17,7 +17,7 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='Charlescai123',
+    maintainer='Yihao Cai',
     maintainer_email='yihaocai007@gmail.com',
     description='Classical RGB-D white-lane segmentation',
     license='Apache-2.0',

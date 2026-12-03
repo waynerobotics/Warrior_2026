@@ -8,7 +8,7 @@
     base toward a lookahead point with vx/vy and steers heading independently,
     so it never stops to rotate in place or makes a U-turn.
   </description>
-  <maintainer email="yihaocai007@gmail.com">Charlescai123</maintainer>
+  <maintainer email="yihaocai007@gmail.com">Yihao Cai</maintainer>
   <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
