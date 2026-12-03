@@ -17,7 +17,7 @@ localization adapter rotates the linear velocity into the body frame and
 corrects its antenna lever arm using the IMU. `gnss_enu` is a convention label,
 not a moving TF frame.
 
-The shared [profile](../warrior_description/config/mti680g.yaml) supplies sensor
+The shared [profile](../../warrior_description/config/mti680g.yaml) supplies sensor
 rates, mounting, noise, and covariance. Gazebo publishes 100 Hz IMU and 10 Hz
 GNSS; these are selected simulation rates, not the device's maximum rates.
 The description uses one antenna and the specified 56.5 × 40.9 × 36.75 mm,

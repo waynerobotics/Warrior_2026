@@ -153,7 +153,7 @@ flowchart LR
 | [warrior_hardware](warrior_hardware/) | `ros2_control` HW interface + USB driver for swerve Arduinos and SPARK MAXes | [README](warrior_hardware/README.md) |
 | [warrior_joy](warrior_joy/) | Gamepad → cmd_vel | [README](warrior_joy/README.md) |
 | [warrior_localization](warrior_localization/) | EKF, SLAM, sensor fusion | [README](warrior_localization/README.md) |
-| [warrior_mti680g_sim](warrior_mti680g_sim/) | MTi-680G IMU/GNSS noise, covariance, and Gazebo sensor adapter | [README](warrior_mti680g_sim/README.md) |
+| [warrior_mti680g_sim](warrior_simulation/warrior_mti680g_sim/) | MTi-680G IMU/GNSS noise, covariance, and Gazebo sensor adapter | [README](warrior_simulation/warrior_mti680g_sim/README.md) |
 | [warrior_msgs](warrior_msgs/) | Custom message definitions | [README](warrior_msgs/README.md) |
 | [warrior_navigation](warrior_navigation/) | Costmaps, path planning, Nav2 integration | [README](warrior_navigation/README.md) |
 | [warrior_perception](warrior_perception/) | Perception model harness, Lidar SDK, Omnivision, RGB-D white-lane segmentation (`warrior_lane_detection`) | [README](warrior_perception/README.md) |
