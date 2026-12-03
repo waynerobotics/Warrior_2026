@@ -271,7 +271,11 @@ def test_rule_dimensions_and_ramp_collision_are_physical(scene):
 def test_spawn_and_every_nml_target_are_connected_for_the_configured_robot(scene):
     """Grid search establishes a geometric witness, not Nav2 driving success."""
     params = yaml.safe_load((ROOT / "warrior_navigation/warrior_nav_core/config/nav2_gps_sim_params.yaml").read_text())
-    radius = params["local_costmap"]["local_costmap"]["ros__parameters"]["robot_radius"]
+    # The local costmap describes the body as a polygon; its circumscribed
+    # circle (+ padding) clears obstacles at every heading.
+    local = params["local_costmap"]["local_costmap"]["ros__parameters"]
+    radius = max(math.hypot(x, y) for x, y in yaml.safe_load(local["footprint"]))
+    radius += local.get("footprint_padding", 0.0)
     bodies = [o for o in scene["objects"] if o["role"] == "barrel" and o["collision"]]
     targets = [scene["spawn"][:2], *scene["course"]["nml_waypoints_enu"]]
     origin_x, origin_y = targets[-1]

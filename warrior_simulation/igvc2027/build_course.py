@@ -479,7 +479,7 @@ def build(config, boundary):
 
 LAP_SPACING = 24          # centreline samples between lap targets (~5.9 m)
 LAP_CLEARANCE_M = 0.3     # free space kept between robot body and any drum
-ROBOT_RADIUS_M = 0.75     # nav2_gps_sim_params.yaml robot_radius
+ROBOT_RADIUS_M = 0.80     # nav2_gps_sim_params.yaml global_costmap robot_radius
 DRUM_RADIUS_M = 0.30
 
 
