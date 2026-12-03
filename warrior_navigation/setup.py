@@ -18,10 +18,10 @@ setup(
     ],
     install_requires=['setuptools', 'pyproj', 'numpy'],
     zip_safe=True,
-    maintainer='alimyust',
-    maintainer_email='alimyust@gmail.com',
-    description='TODO: Package description',
-    license='TODO: License declaration',
+    maintainer='Yihao Cai',
+    maintainer_email='yihaocai007@gmail.com',
+    description='Navigation package for the Warrior robot, including lane detection and path planning.',
+    license='Apache-2.0',
     extras_require={
         'test': [
             'pytest',

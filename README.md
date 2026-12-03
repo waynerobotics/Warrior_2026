@@ -142,6 +142,7 @@ flowchart LR
 | [warrior_bringup](warrior_bringup/) | Top-level launchers (sim, real) + systemd unit | [README](warrior_bringup/README.md) |
 | [warrior_control](warrior_control/) | Swerve / diff drive controllers, kinematics | [README](warrior_control/README.md) |
 | [warrior_costmap_plugins](warrior_costmap_plugins/) | Nav2 costmap layers: `LaneLayer` (camera lane lines at the highest passable cost, potholes at a lower one, so the planner drives over a pothole before crossing a line) | [README](warrior_costmap_plugins/README.md) |
+| [warrior_nav_controllers](warrior_nav_controllers/) | Nav2 controller plugins: `HolonomicPurePursuit` (swerve pure pursuit using vx/vy; no in-place rotation or U-turns) | [README](warrior_nav_controllers/README.md) |
 | [warrior_description](warrior_description/) | URDF / xacro / meshes | [README](warrior_description/README.md) |
 | [warrior_gps](warrior_gps/) | GPS + AprilTag fusion nodes | [README](warrior_gps/README.md) |
 | [warrior_gps_dual](warrior_gps_dual/) | Dual u-blox NMEA GPS → two NavSatFix topics for EKF | [README](warrior_gps_dual/README.md) |

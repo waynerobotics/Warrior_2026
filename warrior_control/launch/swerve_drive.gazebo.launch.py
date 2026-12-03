@@ -32,14 +32,39 @@ class QuotedCommandArgument(Substitution):
         return shlex.quote(perform_substitutions(context, self.value))
 
 
-def start_after_success(next_action, stage):
-    """Advance startup only after the previous process completed successfully."""
+def spawner(controller):
+    """A controller spawner process (a fresh one each call, for retries)."""
+    return Node(
+        package="controller_manager",
+        executable="spawner",
+        arguments=[controller, "--controller-manager-timeout", "120"],
+        output="screen",
+    )
+
+
+def start_after_success(next_action, stage, retry=None, attempts=1):
+    """Advance startup only after the previous process completed successfully.
+
+    ``retry`` builds a fresh copy of the process that just exited; a failure
+    re-runs it up to ``attempts`` times before stopping the launch. Spawners
+    need this: under load FastDDS can drop the load_controller response
+    ("failed to send response ... (timeout)"), the spawner then retries the
+    load, gets "already loaded" and exits 1 although the controller loaded.
+    A re-run spawner skips loading an already-loaded controller and only
+    configures and activates it.
+    """
     def on_exit(event, context):
         if context.is_shutdown:
             return []
         if event.returncode == 0:
             return [next_action]
         reason = f'{stage} failed with exit code {event.returncode}'
+        if retry is not None and attempts > 0:
+            get_logger('launch.user').warning(f'{reason}; retrying ({attempts} left)')
+            again = retry()
+            return [again, RegisterEventHandler(event_handler=OnProcessExit(
+                target_action=again,
+                on_exit=start_after_success(next_action, stage, retry, attempts - 1)))]
         get_logger('launch.user').error(reason)
         return [Shutdown(reason=reason)]
 
@@ -127,19 +152,8 @@ def generate_launch_description():
         ],
     )
 
-    joint_state_broadcaster_spawner = Node(
-        package="controller_manager",
-        executable="spawner",
-        arguments=["joint_state_broadcaster", "--controller-manager-timeout", "120"],
-        output="screen",
-    )
-    
-    swerve_drive_controller_spawner = Node(
-        package="controller_manager",
-        executable="spawner",
-        arguments=["swerve_drive_controller", "--controller-manager-timeout", "120"],
-        output="screen",
-    )
+    joint_state_broadcaster_spawner = spawner("joint_state_broadcaster")
+    swerve_drive_controller_spawner = spawner("swerve_drive_controller")
 
     rviz2 = Node(
         package="rviz2",
@@ -326,14 +340,17 @@ def generate_launch_description():
             event_handler=OnProcessExit(
                 target_action=joint_state_broadcaster_spawner,
                 on_exit=start_after_success(
-                    swerve_drive_controller_spawner, 'Joint state broadcaster startup'),
+                    swerve_drive_controller_spawner, 'Joint state broadcaster startup',
+                    retry=lambda: spawner("joint_state_broadcaster")),
             )
         ),
-        
+
         RegisterEventHandler(
             event_handler=OnProcessExit(
                 target_action=swerve_drive_controller_spawner,
-                on_exit=start_after_success(rviz2, 'Swerve drive controller startup'),
+                on_exit=start_after_success(
+                    rviz2, 'Swerve drive controller startup',
+                    retry=lambda: spawner("swerve_drive_controller")),
             )
         ),
 

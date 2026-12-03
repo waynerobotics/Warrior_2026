@@ -188,3 +188,62 @@ def test_free_cell_beside_a_line_does_not_erase_it():
     # A free cell centred on the paint (seen without paint) still clears it.
     mem.update(np.array([[5.05, y] for y in np.arange(0.1, 4.0, 0.1)]), np.empty((0, 2)), FREE_HALF)
     assert not mem.crosses_paint(4.0, 2.0, 6.5, 2.0, skip=0.0)
+
+
+def test_seen_only_ground_never_clears_paint():
+    mem = straight_lane()
+    mem.update(np.empty((0, 2)), np.empty((0, 2)), FREE_HALF, seen_xy=grid(0, 20, -4, 4))
+    assert mem.near_paint(10.0, HALF, 0.05)       # bright ground did not erase the line
+    assert mem.is_seen(25.0, 0.0) is False
+    mem.update(np.empty((0, 2)), np.empty((0, 2)), FREE_HALF, seen_xy=grid(20, 30, -4, 4))
+    assert mem.is_seen(25.0, 0.0)
+
+
+def test_far_bright_pavement_still_supports_goals():
+    # Simulated and sunlit pavement is as bright as paint by colour, so only
+    # near ground (< 2 m) comes through as "free"; the rest only as "seen".
+    # Candidates start at 2.5 m, so with free ground alone the planner found
+    # no goal or a poor one at the edge of the fan (seen in Gazebo: stalls).
+    mem = LaneMemory()
+    paint = np.vstack([line(lambda s: (s, HALF), -2, 12), line(lambda s: (s, -HALF), -2, 12)])
+    mem.update(grid(-2, 2.0, -4, 4), paint, FREE_HALF)
+    before = CorridorPlanner().choose(mem, 0.0, 0.0, 0.0)
+    assert before is None or before.x < 2.6
+    mem.update(np.empty((0, 2)), np.empty((0, 2)), FREE_HALF, seen_xy=grid(-2, 8, -2.5, 2.5))
+    goal = CorridorPlanner().choose(mem, 0.0, 0.0, 0.0)
+    assert goal is not None and goal.x >= 5.5 and abs(goal.y) < 0.3
+
+
+
+def bend_with_gappy_outer_line():
+    """Lane turning 45 deg left; the outer line crosses ahead in fragments.
+
+    Far lines seen at a grazing angle come out as fragments. On the P37
+    first bend the outer line crossed ahead of the robot with gaps; the
+    straight robot->goal check slipped through one and lane following sent a
+    goal 0.7 m outside the line (Gazebo, 2026-11-30).
+    """
+    d = math.sqrt(0.5)
+    outer = [line(lambda t: (t, -HALF), -2, 2.0)]                 # straight part
+    outer += [line(lambda t: (2 + t * d, -HALF + t * d), a, a + 0.15)
+              for a in np.arange(0, 8, 0.75)]                     # 0.6 m gaps
+    inner = [line(lambda t: (t, HALF), -2, 0.5),
+             line(lambda t: (0.5 + t * d, HALF + t * d), 0, 8)]
+    mem = LaneMemory()
+    mem.update(grid(-2, 12, -5, 6), np.vstack(outer + inner), FREE_HALF)
+    return mem
+
+
+def beyond_outer(x, y):
+    return x > 2 and y < x - 2 - HALF    # past the diagonal y = x - 3.83
+
+
+def test_goal_beyond_a_gappy_line_is_rejected():
+    mem = bend_with_gappy_outer_line()
+    outside = (5.5, 0.0)                  # straight ahead, ~1.2 m past the line
+    assert beyond_outer(*outside)
+    assert not mem.crosses_paint(0.0, 0.0, *outside, skip=0.6)   # slips through a gap
+    assert mem.crosses_paint(0.0, 0.0, *outside, skip=0.6, width=0.25)
+    ranked = CorridorPlanner().evaluate(mem, 0.0, 0.0, 0.0)
+    assert ranked and not any(beyond_outer(c.x, c.y) for c in ranked), \
+        [(round(c.x, 1), round(c.y, 1)) for c in ranked if beyond_outer(c.x, c.y)][:5]

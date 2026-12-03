@@ -9,6 +9,7 @@ lane_segmentation:
     points_topic: /perception/lane_points       # lane-line paint, marking (hard)
     pothole_topic: /perception/pothole_points   # compact white blobs, marking (soft)
     free_topic: /perception/lane_free_points    # visible ground, clearing
+    ground_topic: /perception/lane_ground_points  # all visible ground: "seen" only
     points_resolution: 0.05
     free_resolution: 0.2
     base_frame: base_footprint

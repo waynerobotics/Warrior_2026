@@ -9,6 +9,13 @@ import math
 
 import numpy as np
 
+# Steepest grade a radial profile may follow as road (18% ~ 10 deg). The IGVC
+# start/finish ramp is ~14%; drum and wall faces are near vertical.
+MAX_GRADE = .18
+# Largest 15th-85th percentile height spread a 0.5 m cell may have and still be
+# a road surface (0.5 m at MAX_GRADE is 9 cm, plus lidar noise).
+MAX_CELL_SPREAD = .12
+
 
 def estimate_ground_plane(points, *, ground_height=0.0, fit_radius=6.0):
     """Return (a,b,c) for z=a*x+b*y+c in an upright robot frame.
@@ -70,7 +77,17 @@ That uncertainty allowance is capped at 25 cm. Upper returns are limited by
     # cannot describe the far side of a shallow parking-lot depression. Each
     # narrow angular sector follows gradual changes without accepting a sudden
     # barrel-height rise as ground. No map or simulated position is consulted.
+    #
+    # Ground vs obstacle is decided by grade, not by absolute height: a lane-wide
+    # raised ramp sits ~0.27 m above the surrounding road that wins the RANSAC
+    # fit, so an absolute "within 10 cm of the plane" test turns its surface into
+    # a wall. Instead each profile starts at the robot's own contact point (which
+    # is ground by definition, wherever the robot stands) and accepts a cell only
+    # if it is reachable at a drivable grade and is itself a flat surface. Drum
+    # and wall faces fail the flatness test because their returns stack
+    # vertically within one cell.
     finite = np.isfinite(points).all(axis=1)
+    contact = float(ground_height - plane[2])   # residual of the road under the robot
     angle = np.arctan2(points[:, 1], points[:, 0])
     sector = np.floor((np.where(finite, angle, 0) + math.pi) / (math.pi / 18)).astype(int) % 36
     radial_bin = np.floor(np.where(finite, radius, 0) / .5).astype(int)
@@ -78,20 +95,29 @@ That uncertainty allowance is capped at 25 cm. Upper returns are limited by
         selected = finite & (sector == index) & (radius > .8) & (radius < max_range)
         if not selected.any():
             continue
-        anchors_r, anchors_h = [0.0], [0.0]
+        anchors_r, anchors_h = [0.0], [contact]
+        broken = False   # a rejected cell lies between the last anchor and here
         for distance_bin in np.unique(radial_bin[selected]):
             cell = selected & (radial_bin == distance_bin)
             if cell.sum() < 3:
                 continue
-            height = float(np.quantile(residual[cell], .15))
+            low, high = np.quantile(residual[cell], [.15, .85])
+            height = float(low)
             distance = float(np.median(radius[cell]))
             previous_r, previous_h = anchors_r[-1], anchors_h[-1]
-            # The first few meters must agree with the robust seed plane.
-            if distance < 3.0 and abs(height) > .10:
+            # A drivable surface is flat within one 0.5 m cell; vertical faces are not.
+            if high - low > MAX_CELL_SPREAD:
+                broken = True
                 continue
-            allowed_rise = .055 + .18 * min(distance - previous_r, 2.5)
+            # Sparse far returns may bridge empty cells at a drivable grade, but
+            # never across a rejected cell: a flat box top behind its own face
+            # must not reconnect to the road as if it were a ramp.
+            run = .5 if broken else min(distance - previous_r, 2.5)
+            allowed_rise = .055 + MAX_GRADE * run
             if abs(height - previous_h) > allowed_rise:
+                broken = True
                 continue
+            broken = False
             anchors_r.append(distance)
             anchors_h.append(height)
         if len(anchors_r) >= 3:

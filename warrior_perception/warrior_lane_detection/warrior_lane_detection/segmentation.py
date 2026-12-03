@@ -106,17 +106,40 @@ class LaneSegmenter:
         return self._whiteish & (tophat >= p.min_contrast)
 
     def band_floor(self, value, ground):
-        """Plain-ground brightness per row band, as a (rows, 1) uint8 column."""
+        """Plain-ground brightness per row band, as a (rows, 1) uint8 column.
+
+        Same result as ``np.percentile`` (linear interpolation) over each
+        band's window of ground pixels, but from one 256-bin histogram per
+        band instead of a sort per window.
+        """
         p = self.params
         rows = max(1, p.band_rows)
-        reach = rows * (max(1, p.floor_window) // 2)
+        half = max(1, p.floor_window) // 2
+        n_bands = -(-value.shape[0] // rows)
+        band = np.arange(value.shape[0]) // rows
+        hist = np.bincount((band[:, None] * 256 + value)[ground].ravel(),
+                           minlength=n_bands * 256).reshape(n_bands, 256)
+        # Window of bands b-half .. b+half (clipped), via a prefix sum over bands.
+        acc = np.vstack([np.zeros((1, 256), np.int64), np.cumsum(hist, axis=0)])
+        idx = np.arange(n_bands)
+        win = acc[np.minimum(idx + half + 1, n_bands)] - acc[np.maximum(idx - half, 0)]
+        cum = np.cumsum(win, axis=1)
+        count = cum[:, -1]
         floor = np.zeros((value.shape[0], 1), np.uint8)
-        for start in range(0, value.shape[0], rows):
-            lo, hi = max(0, start - reach), start + rows + reach
-            samples = value[lo:hi][ground[lo:hi]]
-            # Too few ground pixels (horizon, robot body): no floor.
-            if samples.size >= 4 * rows:
-                floor[start:start + rows] = np.percentile(samples, p.floor_percentile)
+        # Too few ground pixels (horizon, robot body): no floor.
+        ok = count >= 4 * rows
+        if not ok.any():
+            return floor
+        cum, count = cum[ok], count[ok]
+        rank = (count - 1) * (p.floor_percentile / 100.0)
+        k = np.floor(rank).astype(np.int64)
+        frac = rank - k
+        # k-th smallest sample (0-based) = first value whose cumulative count exceeds k.
+        lo = (cum <= k[:, None]).sum(axis=1)
+        hi = (cum <= np.minimum(k + 1, count - 1)[:, None]).sum(axis=1)
+        level = np.zeros(n_bands)
+        level[ok] = lo + frac * (hi - lo)
+        floor[:, 0] = level[band].astype(np.uint8)
         return floor
 
     def ground_mask(self, rotation, translation, depth=None):
@@ -157,15 +180,19 @@ class LaneSegmenter:
         so a costmap receives hundreds of points instead of every pixel.
         Returns an (N, 2) float32 array in base_footprint.
         """
+        return _cell_centres(self._cell_keys(mask, resolution), resolution)
+
+    def _cell_keys(self, mask, resolution):
+        """Sorted unique packed grid cells (see ``_pack``) of ``mask`` pixels."""
         if self._xy is None:
-            return np.empty((0, 2), np.float32)
+            return np.empty(0, np.int64)
         keep = mask.astype(bool)
-        xy = np.stack([self._xy[0][keep], self._xy[1][keep]], axis=-1)
-        xy = xy[np.isfinite(xy).all(axis=1)]
-        if not len(xy):
-            return np.empty((0, 2), np.float32)
-        cells = np.unique(np.floor(xy / resolution).astype(np.int64), axis=0)
-        return ((cells + 0.5) * resolution).astype(np.float32)
+        x, y = self._xy[0][keep], self._xy[1][keep]
+        finite = np.isfinite(x) & np.isfinite(y)
+        # np.unique(axis=0) on (N, 2) cells took ~100 ms for a 640x480 ground
+        # mask; one int64 key per cell is ~15x faster with the same result.
+        return np.unique(_pack(np.floor(x[finite] / resolution).astype(np.int64),
+                               np.floor(y[finite] / resolution).astype(np.int64)))
 
     def free_points(self, ground, resolution):
         """Ground cells that are safe to clear lane memory with.
@@ -179,16 +206,11 @@ class LaneSegmenter:
         """
         if self._whiteish is None or self._whiteish.shape != ground.shape:
             return self.ground_points(ground, resolution)
-        plain = self.ground_points(ground & ~self._whiteish, resolution)
-        painted = self.ground_points(ground & self._whiteish, resolution)
-        if not len(plain) or not len(painted):
-            return plain
-        key = lambda a: np.floor(a / resolution).astype(np.int64)   # noqa: E731
-        pk, wk = key(plain), key(painted)
-        dtype = np.dtype([('i', np.int64), ('j', np.int64)])
-        keep = ~np.isin(np.ascontiguousarray(pk).view(dtype).ravel(),
-                        np.ascontiguousarray(wk).view(dtype).ravel())
-        return plain[keep]
+        plain = self._cell_keys(ground & ~self._whiteish, resolution)
+        painted = self._cell_keys(ground & self._whiteish, resolution)
+        if len(plain) and len(painted):
+            plain = plain[~np.isin(plain, painted, assume_unique=True)]
+        return _cell_centres(plain, resolution)
 
     def clean(self, mask):
         p = self.params
@@ -209,6 +231,21 @@ class LaneSegmenter:
             raise ValueError('set_intrinsics() must match the image size first')
         ground = self.ground_mask(rotation, translation, depth)
         return self.clean(self.white_mask(rgb, ground) & ground), ground
+
+
+_J_OFFSET = np.int64(1 << 31)
+
+
+def _pack(i, j):
+    """One int64 per (i, j) cell; sorting the keys sorts cells by i, then j."""
+    return (i << 32) + (j + _J_OFFSET)
+
+
+def _cell_centres(keys, resolution):
+    """(N, 2) float32 cell centres of packed keys, in key order."""
+    i = keys >> 32
+    j = (keys & 0xFFFFFFFF) - _J_OFFSET
+    return ((np.stack([i, j], axis=-1) + 0.5) * resolution).astype(np.float32)
 
 
 def split_potholes(points, resolution, max_length=1.0, min_width=0.25):

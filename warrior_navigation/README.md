@@ -174,4 +174,3 @@ waypoints:
 - [logged_waypoint_follower.py](warrior_navigation/logged_waypoint_follower.py)
   imports `warrior_navigation.gps_utils`, but `gps_utils.py` lives under
   [utils/](utils/) — relies on the install layout flattening it; fragile.
-- `package.xml` description/maintainer/license are TODO placeholders.

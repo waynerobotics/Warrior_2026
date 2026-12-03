@@ -72,3 +72,31 @@ def test_stall_in_lane_nudges_along_the_heading():
     _, gx, gy, gyaw = acts[0]
     assert abs(gx - 40.1) < 1e-6 and abs(gy - 2.5) < 1e-6 and abs(gyaw - math.pi / 2) < 1e-9
     assert m.update(40.1, 0.0, 12.0) == []         # timer restarted after a nudge
+
+
+def test_stall_nudge_follows_the_lane_after_a_bend():
+    # Start heading north, drive north, then round a left bend heading west.
+    # A stall must nudge west (along the lane), not north (the spawn heading,
+    # which drove the robot over the outside line on the P37 first bend).
+    m = started()
+    t = 0.0
+    for y in (1.0, 2.0, 3.0, 4.0):
+        t += 1.0
+        m.update(40.0, y, t)
+    for x in (39.0, 38.0, 37.0, 36.0, 35.0):
+        t += 1.0
+        m.update(x, 4.0, t)
+    acts = m.update(35.0, 4.0, t + 11.0)           # stalled
+    assert len(acts) == 1 and acts[0][0] == 'goal'
+    _, gx, gy, gyaw = acts[0]
+    assert abs(gyaw - math.pi) < 0.05
+    assert gx < 35.0 - 2.4 and abs(gy - 4.0) < 0.15
+
+
+def test_short_moves_keep_the_previous_heading():
+    # Jitter and creeping below the baseline must not turn the heading.
+    m = started()
+    m.update(40.3, 0.4, 1.0)
+    acts = m.update(40.3, 0.4, 12.0)
+    _, gx, gy, gyaw = acts[0]
+    assert abs(gyaw - math.pi / 2) < 1e-9

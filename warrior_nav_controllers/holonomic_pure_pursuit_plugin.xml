@@ -1,0 +1,10 @@
+<library path="warrior_nav_controllers">
+  <class type="warrior_nav_controllers::HolonomicPurePursuit" base_class_type="nav2_core::Controller">
+    <description>
+      Holonomic pure pursuit for a swerve base: translates toward a lookahead
+      point with vx/vy, steers heading toward the path direction independently,
+      and rate-limits the direction of the velocity vector so swerve modules
+      can re-steer without scrubbing.
+    </description>
+  </class>
+</library>

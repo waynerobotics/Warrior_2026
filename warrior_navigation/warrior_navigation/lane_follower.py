@@ -5,6 +5,10 @@ Inputs (all from warrior_lane_detection, flat clouds in base_footprint that
 share the camera image stamp):
   paint_topic  lane paint cells           (default /perception/lane_points)
   free_topic   visible ground cells       (default /perception/lane_free_points)
+  ground_topic all visible ground, "seen" only (default /perception/lane_ground_points;
+               '' disables). Far pavement is often too bright to be trusted
+               for clearing, so it is missing from free_topic; without this
+               the planner saw no ground beyond ~2 m and found no goal.
 plus the global costmap (obstacles / drums) and TF map <- base_footprint.
 
 Every plan_period the node ranks candidate goals ahead of the robot with
@@ -71,6 +75,7 @@ class LaneFollower(Node):
         defaults = dict(
             global_frame='map', base_frame='base_footprint',
             paint_topic='/perception/lane_points', free_topic='/perception/lane_free_points',
+            ground_topic='/perception/lane_ground_points',
             costmap_topic='/global_costmap/costmap_raw', action_name='navigate_to_pose',
             free_resolution=0.2, plan_period=1.0, resend_distance=2.5,
             improve_margin=1.5, min_resend_interval=2.0, heading_smoothing=0.5,
@@ -101,6 +106,11 @@ class LaneFollower(Node):
                                  lambda m: self.store(m, 'paint'), qos_profile_sensor_data)
         self.create_subscription(PointCloud2, self.cfg['free_topic'],
                                  lambda m: self.store(m, 'free'), qos_profile_sensor_data)
+        self.kinds = ('paint', 'free')
+        if self.cfg['ground_topic']:
+            self.kinds += ('ground',)
+            self.create_subscription(PointCloud2, self.cfg['ground_topic'],
+                                     lambda m: self.store(m, 'ground'), qos_profile_sensor_data)
         self.create_subscription(Costmap, self.cfg['costmap_topic'], self.on_costmap,
                                  QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE))
         self.nav = ActionClient(self, NavigateToPose, self.cfg['action_name'])
@@ -130,9 +140,9 @@ class LaneFollower(Node):
         for stamp in sorted(self.pending):
             entry = self.pending[stamp]
             age = (now - entry['received']).nanoseconds * 1e-9
-            if not ('paint' in entry and 'free' in entry) and age < self.cfg['pair_timeout']:
+            if not all(k in entry for k in self.kinds) and age < self.cfg['pair_timeout']:
                 continue
-            ref = entry.get('free') or entry.get('paint')
+            ref = entry.get('free') or entry.get('paint') or entry.get('ground')
             try:
                 t = self.tf.lookup_transform(self.cfg['global_frame'], ref.header.frame_id,
                                              Time.from_msg(ref.header.stamp))
@@ -143,7 +153,8 @@ class LaneFollower(Node):
                 continue
             free = to_global(entry['free'], t.transform) if 'free' in entry else np.empty((0, 2))
             paint = to_global(entry['paint'], t.transform) if 'paint' in entry else np.empty((0, 2))
-            self.memory.update(free, paint, self.free_half)
+            seen = to_global(entry['ground'], t.transform) if 'ground' in entry else None
+            self.memory.update(free, paint, self.free_half, seen_xy=seen)
             del self.pending[stamp]
 
     def on_costmap(self, msg):
@@ -190,8 +201,10 @@ class LaneFollower(Node):
         if self.heading is None:
             self.heading = yaw
         self.trail.add(x, y)
-        best = self.planner.choose(self.memory, x, y, self.heading, self.cost_at, self.trail)
-        self.publish_markers(x, y, best)
+        # One evaluation serves both the goal choice and the RViz markers.
+        ranked = self.planner.evaluate(self.memory, x, y, self.heading, self.cost_at, self.trail)
+        best = ranked[0] if ranked else None
+        self.publish_markers(best, ranked)
         now = self.get_clock().now()
         if best is None:
             self.lane_lost_since = self.lane_lost_since or now
@@ -209,8 +222,11 @@ class LaneFollower(Node):
             f'action={reason or "keep"}')))
         if best is None:
             if self.enabled:
+                rejected = ' '.join(f'{k}={v}' for k, v in self.planner.rejected.items() if v)
                 self.get_logger().warning(
-                    'No lane-supported goal ahead (lane ended or not seen); not driving on',
+                    'No lane-supported goal ahead (lane ended or not seen); not driving on '
+                    f'[pose ({x:.1f},{y:.1f}) yaw={math.degrees(yaw):.0f} '
+                    f'heading={math.degrees(self.heading):.0f}; rejected: {rejected}]',
                     throttle_duration_sec=5.0)
             return
         if reason:
@@ -267,13 +283,11 @@ class LaneFollower(Node):
             self.active = None
 
     # ---------------------------------------------------------- visualisation
-    def publish_markers(self, x, y, best):
+    def publish_markers(self, best, ranked):
         frame = self.cfg['global_frame']
         cands = Marker(type=Marker.POINTS, action=Marker.ADD, ns='candidates', id=0)
         cands.header.frame_id = frame
         cands.scale.x = cands.scale.y = 0.12
-        ranked = self.planner.evaluate(self.memory, x, y, self.heading, self.cost_at,
-                                       self.trail)
         if ranked:
             hi, lo = ranked[0].score, ranked[-1].score
             for c in ranked:

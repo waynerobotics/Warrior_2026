@@ -70,22 +70,48 @@ def test_success_starts_only_the_next_stage(startup, process, next_process):
     assert process_exit(startup, process, 0) == [startup[0][next_process]]
 
 
-@pytest.mark.parametrize('process,stage', [
-    ('create', 'Gazebo robot creation'),
-    ('joint_state_broadcaster', 'Joint state broadcaster startup'),
-    ('swerve_drive_controller', 'Swerve drive controller startup'),
-])
-@pytest.mark.parametrize('returncode', [1, -11])
-def test_failed_startup_reports_error_and_stops_launch(
-        startup, process, stage, returncode):
-    """Stop on both nonzero exit statuses and signals, identifying the failing stage."""
-    actions = process_exit(startup, process, returncode)
+def assert_stops(actions, logger, reason):
     assert not any(isinstance(action, Node) for action in actions)
     shutdown = [action for action in actions if isinstance(action, Shutdown)]
     assert len(shutdown) == 1
-    reason = f'{stage} failed with exit code {returncode}'
     assert shutdown[0].event.reason == reason
-    startup[2].error.assert_called_once_with(reason)
+    logger.error.assert_called_once_with(reason)
+
+
+@pytest.mark.parametrize('returncode', [1, -11])
+def test_failed_robot_creation_stops_launch(startup, returncode):
+    """Stop on both nonzero exit statuses and signals, identifying the failing stage."""
+    actions = process_exit(startup, 'create', returncode)
+    assert_stops(actions, startup[2], f'Gazebo robot creation failed with exit code {returncode}')
+
+
+@pytest.mark.parametrize('process,stage,next_process', [
+    ('joint_state_broadcaster', 'Joint state broadcaster startup', 'swerve_drive_controller'),
+    ('swerve_drive_controller', 'Swerve drive controller startup', 'rviz2'),
+])
+@pytest.mark.parametrize('returncode', [1, -11])
+def test_failed_spawner_is_retried_once_then_stops_launch(
+        startup, process, stage, next_process, returncode):
+    """A spawner that lost the load_controller response is re-run once."""
+    nodes, _handlers, logger = startup
+    actions = process_exit(startup, process, returncode)
+    assert not any(isinstance(action, Shutdown) for action in actions)
+    retried = [action for action in actions if isinstance(action, Node)]
+    assert len(retried) == 1 and retried[0] is not nodes[next_process]
+    assert retried[0] is nodes[process]            # the fresh spawner just built
+    handler = next(a.event_handler for a in actions if isinstance(a, RegisterEventHandler))
+    logger.error.assert_not_called()
+
+    def exit_retry(code):
+        event = ProcessExited(action=retried[0], name=process, cmd=[], cwd=None, env=None,
+                              pid=1235, returncode=code)
+        assert handler.matches(event)
+        context = LaunchContext()
+        context._set_is_shutdown(False)
+        return handler.handle(event, context)
+
+    assert exit_retry(0) == [nodes[next_process]]   # retry succeeded: carry on
+    assert_stops(exit_retry(returncode), logger, f'{stage} failed with exit code {returncode}')
 
 
 @pytest.mark.parametrize('process', ['create', 'joint_state_broadcaster', 'swerve_drive_controller'])

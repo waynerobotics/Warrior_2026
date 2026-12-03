@@ -27,6 +27,11 @@ class MissionParams:
     stall_time: float = 10.0         # s without progress in LANE -> nudge
     stall_distance: float = 0.5      # m that counts as progress
     nudge_distance: float = 2.5      # m along the travel heading
+    # In LANE the travel heading follows the direction actually driven over
+    # this much movement, so a nudge continues along the lane. It used to stay
+    # at the spawn heading: on the first left bend a stall nudge drove 2.5 m
+    # straight on, out over the outside line (2026-11-30).
+    heading_baseline: float = 1.5    # m
 
 
 @dataclass
@@ -42,6 +47,7 @@ class Mission:
     nml_done: bool = False
     heading: float = None
     stall_ref: tuple = None          # (x, y, t) progress reference in LANE
+    heading_ref: tuple = None        # (x, y) start of the heading baseline
     log: list = field(default_factory=list)
 
     def _goal(self, i):
@@ -65,6 +71,7 @@ class Mission:
         self.start = self.last = (x, y)
         self.heading = yaw
         self.stall_ref = (x, y, t)
+        self.heading_ref = (x, y)
         self._enter('LANE', 'mission started')
         return [('heading', yaw), ('lane', True)]
 
@@ -84,6 +91,10 @@ class Mission:
                     and math.dist((x, y), self.start) < p.finish_radius):
                 self._enter('DONE', f'lap complete after {self.travelled:.0f} m')
                 return [('lane', False), ('cancel',)]
+            hx, hy = self.heading_ref
+            if math.dist((x, y), (hx, hy)) >= p.heading_baseline:
+                self.heading = math.atan2(y - hy, x - hx)
+                self.heading_ref = (x, y)
             sx, sy, st = self.stall_ref
             if math.dist((x, y), (sx, sy)) > p.stall_distance:
                 self.stall_ref = (x, y, t)
@@ -114,5 +125,6 @@ class Mission:
         self.nml_done = True
         self.heading = self._exit_heading()
         self.stall_ref = (x, y, t)
+        self.heading_ref = (x, y)
         self._enter('LANE', 'no-man\'s-land done, lane following from the exit')
         return [('heading', self.heading), ('lane', True)]

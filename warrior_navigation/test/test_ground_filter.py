@@ -55,3 +55,58 @@ def test_radial_profiles_follow_a_depression_without_erasing_barrels():
     mask = obstacle_mask(np.vstack((ground, barrels)))
     assert np.count_nonzero(mask[:len(ground)]) < len(ground)*.001
     assert mask[len(ground):].all()
+
+
+def _hump(x):
+    """IGVC start/finish ramp: 2 m up, 0.8 m top, 2 m down, 0.27 m high, starting at x=0."""
+    return .27*np.clip(np.minimum(x/2., (4.8-x)/2.), 0, 1)
+
+
+def _robot_view(world, robot_x):
+    """World points seen from a robot standing on the hump, pitched to the local grade."""
+    grade = (_hump(robot_x+.35)-_hump(robot_x-.35))/.7
+    pitch = np.arctan(grade)
+    rel = world - [robot_x, 0., _hump(robot_x)]
+    c, s = np.cos(pitch), np.sin(pitch)
+    return np.column_stack((c*rel[:, 0]+s*rel[:, 2], rel[:, 1], -s*rel[:, 0]+c*rel[:, 2]))
+
+
+def test_raised_ramp_is_ground_but_drums_on_and_beside_it_are_not():
+    # The lidar sees no ground closer than ~1.8 m; the ramp is lane-wide (3.66 m)
+    # and surrounded by flat road, so the RANSAC plane is the surrounding road.
+    x, y = np.meshgrid(np.arange(-12, 16, .1), np.arange(-8, 8, .1))
+    x, y = x.ravel(), y.ravel()
+    z = np.where(np.abs(y) < 1.83, _hump(x), 0.)
+    ground = np.column_stack((x, y, z))
+    ang = np.linspace(0, 2*np.pi, 24, endpoint=False)
+    hz = np.arange(.31, .9, .05)
+
+    def drum(cx, cy, base):
+        return np.array([[cx+.29*np.cos(a), cy+.29*np.sin(a), base+h] for a in ang for h in hz])
+    drums = np.vstack((drum(6.5, 0., 0.), drum(2.4, 0., .27), drum(1., 2.6, 0.)))
+    world = np.vstack((ground, drums))
+    for robot_x in (-2.5, -1., 0.5, 1.2, 2.4, 3.5, 4.4):
+        cloud = _robot_view(world, robot_x)
+        radius = np.hypot(cloud[:, 0], cloud[:, 1])
+        visible = radius > 1.8
+        mask = obstacle_mask(cloud)
+        road = visible[:len(ground)]
+        assert np.count_nonzero(mask[:len(ground)][road]) < road.sum()*.002, robot_x
+        dv = visible[len(ground):]
+        assert mask[len(ground):][dv].mean() > .9, robot_x
+
+
+def test_low_flat_topped_box_is_not_mistaken_for_a_ramp():
+    # Its top is flat and reachable at a drivable grade from the robot, but the
+    # vertical face in front of it breaks the profile, so it stays an obstacle.
+    x, y = np.meshgrid(np.arange(-10, 12, .1), np.arange(-8, 8, .1))
+    ground = np.column_stack((x.ravel(), y.ravel(), np.zeros(x.size)))
+    keep = ~((ground[:, 0] > 2.2) & (ground[:, 0] < 3.4) & (np.abs(ground[:, 1]) < .6))
+    ground = ground[keep & (np.hypot(ground[:, 0], ground[:, 1]) > 1.8)]
+    fy, fz = np.meshgrid(np.arange(-.6, .6, .05), np.arange(0, .26, .03))
+    face = np.column_stack((np.full(fy.size, 2.2), fy.ravel(), fz.ravel()))
+    tx, ty = np.meshgrid(np.arange(2.2, 3.4, .05), np.arange(-.6, .6, .05))
+    top = np.column_stack((tx.ravel(), ty.ravel(), np.full(tx.size, .26)))
+    mask = obstacle_mask(np.vstack((ground, face, top)))
+    assert np.count_nonzero(mask[:len(ground)]) < len(ground)*.001
+    assert mask[-len(top):].mean() > .9

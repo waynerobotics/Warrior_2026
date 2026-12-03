@@ -12,6 +12,11 @@ Nav2 ObstacleLayer:
   close up, is neither marked nor cleared, so the costmap keeps it.
   Raytracing from the camera to these points erases stale lane marks that the
   camera can now see are gone.
+* ``ground_topic``: every visible ground cell, painted or not. It only tells
+  lane following which ground the camera has looked at. Sunlit (or simulated)
+  pavement is often as bright as paint by colour alone, so far ground rarely
+  makes it into ``free_topic``; without this cloud the corridor planner saw no
+  ground beyond ~2 m and stopped. It never clears paint.
 """
 import message_filters
 import numpy as np
@@ -51,6 +56,7 @@ class LaneSegmentationNode(Node):
         self.declare_parameter('debug_topic', '/perception/lane_debug')
         self.declare_parameter('points_topic', '/perception/lane_points')
         self.declare_parameter('free_topic', '/perception/lane_free_points')
+        self.declare_parameter('ground_topic', '/perception/lane_ground_points')
         self.declare_parameter('pothole_topic', '/perception/pothole_points')
         self.declare_parameter('points_resolution', 0.05)
         self.declare_parameter('free_resolution', 0.2)
@@ -75,6 +81,8 @@ class LaneSegmentationNode(Node):
             PointCloud2, self.get_parameter('points_topic').value, 5)
         self.free_pub = self.create_publisher(
             PointCloud2, self.get_parameter('free_topic').value, 5)
+        self.ground_pub = self.create_publisher(
+            PointCloud2, self.get_parameter('ground_topic').value, 5)
         self.pothole_pub = self.create_publisher(
             PointCloud2, self.get_parameter('pothole_topic').value, 5)
         self.create_subscription(CameraInfo, self.get_parameter('camera_info_topic').value,
@@ -140,6 +148,8 @@ class LaneSegmentationNode(Node):
         self.pothole_pub.publish(self.flat_cloud(header, potholes))
         self.free_pub.publish(self.flat_cloud(
             header, self.segmenter.free_points(ground, self.free_resolution)))
+        self.ground_pub.publish(self.flat_cloud(
+            header, self.segmenter.ground_points(ground, self.free_resolution)))
         if self.publish_debug and self.debug_pub.get_subscription_count():
             debug = self.bridge.cv2_to_imgmsg(overlay(rgb, lane, ground), encoding='rgb8')
             debug.header = image_msg.header
@@ -147,7 +157,8 @@ class LaneSegmentationNode(Node):
 
     @staticmethod
     def flat_cloud(header, xy):
-        points = [(float(x), float(y), 0.0) for x, y in xy]
+        xy = np.asarray(xy, np.float32).reshape(-1, 2)
+        points = np.column_stack([xy, np.zeros(len(xy), np.float32)])
         return point_cloud2.create_cloud_xyz32(header, points)
 
 

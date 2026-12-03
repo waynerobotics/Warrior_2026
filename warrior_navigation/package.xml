@@ -3,14 +3,15 @@
 <package format="3">
   <name>warrior_navigation</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
-  <maintainer email="alimyust@gmail.com">alimyust</maintainer>
-  <license>TODO: License declaration</license>
+  <description>Navigation package for the Warrior robot, including lane detection and path planning.</description>
+  <maintainer email="yihaocai007@gmail.com">Yihao Cai</maintainer>
+  <license>Apache-2.0</license>
 
   <exec_depend>geometry_msgs</exec_depend>
   <exec_depend>action_msgs</exec_depend>
   <exec_depend>nav2_msgs</exec_depend>
   <exec_depend>warrior_costmap_plugins</exec_depend>
+  <exec_depend>warrior_nav_controllers</exec_depend>
   <exec_depend>nav_msgs</exec_depend>
   <exec_depend>rclpy</exec_depend>
   <exec_depend>std_msgs</exec_depend>

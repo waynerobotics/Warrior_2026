@@ -9,7 +9,7 @@
     white paint lying on the ground is labelled. Publishes a mono8 mask and
     flat ground point clouds for a Nav2 costmap lane layer.
   </description>
-  <maintainer email="yihaocai007@gmail.com">Charlescai123</maintainer>
+  <maintainer email="yihaocai007@gmail.com">Yihao Cai</maintainer>
   <license>Apache-2.0</license>
 
   <depend>rclpy</depend>
