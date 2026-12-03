@@ -46,6 +46,15 @@ def generate_launch_description():
     joy_pkg = FindPackageShare('warrior_joy')
 
     # ------------------------------------------------------------------ args
+    # Default: the pad drives the controller directly. GPS / lane bringups set
+    # /cmd_vel_joy + unstamped so twist_mux can arbitrate it against Nav2.
+    cmd_vel_topic_arg = DeclareLaunchArgument(
+        'cmd_vel_topic', default_value='/cmd_vel_stamped',
+        description='Pad velocity output topic')
+    publish_stamped_arg = DeclareLaunchArgument(
+        'publish_stamped', default_value='true',
+        description='Pad publishes TwistStamped (true) or Twist (false, for twist_mux)')
+
     joy_dev_arg = DeclareLaunchArgument(
         'joy_dev', default_value='0',
         description='Joystick device ID (usually 0)')
@@ -123,12 +132,15 @@ def generate_launch_description():
         executable='teleop_node',
         name='teleop_node',
         output='screen',
-        parameters=[joy_config],
-        remappings=[('cmd_vel', '/cmd_vel_stamped')],
+        parameters=[joy_config, {'publish_stamped_twist': ParameterValue(
+            LaunchConfiguration('publish_stamped'), value_type=bool)}],
+        remappings=[('cmd_vel', LaunchConfiguration('cmd_vel_topic'))],
     )
 
     return LaunchDescription([
         joy_dev_arg,
+        cmd_vel_topic_arg,
+        publish_stamped_arg,
         controller_params_arg,
         robot_state_publisher,
         controller_manager,

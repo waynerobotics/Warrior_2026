@@ -215,6 +215,7 @@ All `*_sim` / `*_real` wrappers just pre-set `robot_type` on `main.launch.py`.
 | [swerve_nav_sim.launch.py](launch_wrappers/swerve_nav_sim.launch.py) | Swerve simulation + Twist stamper + odom-relative Nav2 + Nav2 RViz | sim |
 | [swerve_gps_nav_sim.launch.py](launch_wrappers/swerve_gps_nav_sim.launch.py) | Swerve simulation + dual EKF/navsat + mapless GPS Nav2 + YAML mission | sim |
 | [swerve_gps_nav_real.launch.py](launch_wrappers/swerve_gps_nav_real.launch.py) | Real teleop + Unitree L2 lidar + Xsens MTi-680G + the same dual EKF/navsat; Nav2/mission opt-in (see [Real GPS navigation](#real-gps-navigation)) | real |
+| [igvc2027_lane_mission_real.launch.py](launch_wrappers/igvc2027_lane_mission_real.launch.py) | Real GPS nav + twist_mux + RealSense lane detection + lane following + no-man's-land mission | real |
 | [diff_sim.launch.py](launch/diff_sim.launch.py) | `main` w/ `robot_type:=diff_sim` | sim |
 | [warrior_real.launch.py](launch/warrior_real.launch.py) | `main` w/ `robot_type:=warrior_real` | real |
 | [warrior.launch.py](launch/warrior.launch.py) | legacy differential-drive bringup; controller parameters are disabled (see limitations below) | real |
@@ -295,6 +296,20 @@ pixi run ros2 launch warrior_bringup swerve_gps_nav_real.launch.py navigation:=t
 pixi run ros2 launch warrior_bringup swerve_gps_nav_real.launch.py navigation:=true autostart_waypoints:=true \
     waypoint_file:=/path/to/real_waypoints.yaml
 ```
+
+**Pad vs Nav2 (`use_twist_mux:=true`, default).** The pad publishes
+`/cmd_vel_joy` and Nav2 `/cmd_vel`; [twist_mux](config/twist_mux_real.yaml)
+picks the pad while the deadman (RB) is held, hands back to Nav2 0.5 s after
+release, and `twist_stamper` turns the result into `/cmd_vel_stamped`. With no
+input the mux goes quiet and the controller's 0.25 s `cmd_vel_timeout` stops
+the robot.
+
+**Full AutoNav lap (real).** `pixi run launch-lane-mission-real
+nml_waypoint_file:=/path/to/nml.yaml` (=
+[igvc2027_lane_mission_real.launch.py](launch_wrappers/igvc2027_lane_mission_real.launch.py))
+adds RealSense lane detection, `lane_follower` and `lane_mission` on top of
+`navigation:=true`. The no-man's-land file has no default on purpose: the
+simulator's coordinates must never drive the real robot.
 
 Prerequisites:
 

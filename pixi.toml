@@ -36,6 +36,7 @@ ros-humble-ros2-controllers = "*"
 ros-humble-slam-toolbox = "*"
 ros-humble-teleop-twist-joy = "*"
 ros-humble-teleop-twist-keyboard = "*"
+ros-humble-twist-mux = "*"
 ros-humble-twist-stamper = "*"
 ros-humble-xacro = "*"
 
@@ -119,3 +120,4 @@ launch-gps-real = { cmd = "bash -c 'source install/pixi/setup.bash && exec ros2 
 
 launch-realsense = { cmd = "bash -c 'source install/pixi/setup.bash && exec ros2 launch realsense2_camera rs_launch.py align_depth.enable:=true publish_tf:=false'", depends-on = ["build"], description = "Build and launch the RealSense D435i driver (source-built from third_party/realsense-ros)" }
 launch-lane-real = { cmd = "bash -c 'source install/pixi/setup.bash && exec ros2 launch warrior_bringup lane_detection.real.launch.py'", depends-on = ["build"], description = "Real robot: RealSense D435i + neural_engine lane detection -> /perception/lane_points (add robot_state_publisher:=false next to launch-real)" }
+launch-lane-mission-real = { cmd = "bash -c 'source install/pixi/setup.bash && exec ros2 launch warrior_bringup igvc2027_lane_mission_real.launch.py \"$@\"' --", depends-on = ["build"], description = "Real robot IGVC AutoNav lap: GPS nav + twist_mux + lane detection + lane following + no-man's-land mission (pass nml_waypoint_file:=...)" }
