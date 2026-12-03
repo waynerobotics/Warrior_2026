@@ -291,10 +291,10 @@ rviz configs in [rviz/](rviz/): `warrior.nav2.rviz`, `warrior.gazebo.rviz`,
 
 ## Launch on boot (systemd)
 
-Helper scripts live in [scipts/](scipts/) (**dir name is misspelled** — `scipts`, not `scripts`):
+Shell helpers live in [scripts/](scripts/) alongside the Python nodes:
 
-- [scipts/on_start.sh](scipts/on_start.sh) — enters the locked Pixi environment, sets `ROS_DOMAIN_ID=30`, and launches real teleoperation.
-- [scipts/launch_gazebo.sh](scipts/launch_gazebo.sh) — software-GL Gazebo launch (`world_name` arg).
+- [scripts/on_start.sh](scripts/on_start.sh) — enters the locked Pixi environment, sets `ROS_DOMAIN_ID=30`, and launches real teleoperation.
+- [scripts/launch_gazebo.sh](scripts/launch_gazebo.sh) — software-GL Gazebo launch (`world_name` arg).
 
 Provision the environment and build as the service user before enabling the
 unit; boot should not need to download packages:
@@ -316,7 +316,7 @@ Type=simple
 User=fire
 WorkingDirectory=/home/fire/Warrior_2026
 Environment=ROS_DOMAIN_ID=30
-ExecStart=/home/fire/Warrior_2026/warrior_bringup/scipts/on_start.sh
+ExecStart=/home/fire/Warrior_2026/warrior_bringup/scripts/on_start.sh
 Restart=on-failure
 
 [Install]
@@ -329,7 +329,7 @@ journalctl -u warrior-2026.service -f
 ```
 
 > **Gotchas:**
-> - The `scipts/` dir is **not installed** by [CMakeLists.txt](CMakeLists.txt) (only `launch`, `config`, `rviz` are). Point the unit at the source path as above.
+> - The `.sh` helpers in `scripts/` are **not installed** by [CMakeLists.txt](CMakeLists.txt) (only the three Python nodes are). Point the unit at the source path as above.
 > - Xbox pad must be paired before the service starts (joy_node blocks).
 
 ## Troubleshooting
