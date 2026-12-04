@@ -14,7 +14,10 @@ pose, converts the no-man's-land GPS targets to the map frame (navsat
 import math
 
 from geometry_msgs.msg import PoseStamped
+from lifecycle_msgs.msg import State
+from lifecycle_msgs.srv import GetState
 from nav2_msgs.action import NavigateToPose
+from nav_msgs.msg import Odometry
 from action_msgs.msg import GoalStatus
 import rclpy
 from rclpy.action import ActionClient
@@ -42,6 +45,12 @@ class LaneMission(Node):
         self.declare_parameter('base_frame', 'base_footprint')
         self.declare_parameter('from_ll_service', '/fromLL')
         self.declare_parameter('action_name', 'navigate_to_pose')
+        # navsat_transform publishes this only once its GPS datum is set;
+        # /fromLL answers before that, with meaningless map points.
+        self.declare_parameter('gps_odom_topic', '/odometry/gps')
+        # The action server exists as soon as bt_navigator starts, but it
+        # rejects goals until the lifecycle manager activates Nav2.
+        self.declare_parameter('nav2_state_service', '/bt_navigator/get_state')
         self.declare_parameter('lane_follower', '/lane_follower')
         for name, value in vars(MissionParams()).items():
             self.declare_parameter(name, value)
@@ -56,6 +65,12 @@ class LaneMission(Node):
         self.tf = Buffer()
         self.tf_listener = TransformListener(self.tf, self)
         self.from_ll = self.create_client(FromLL, self.get_parameter('from_ll_service').value)
+        self.gps_ready = False
+        self.create_subscription(Odometry, self.get_parameter('gps_odom_topic').value,
+                                 self.on_gps_odom, 1)
+        self.nav_state = self.create_client(GetState, self.get_parameter('nav2_state_service').value)
+        self.nav_active = False
+        self.pending_state = None
         self.nav = ActionClient(self, NavigateToPose, self.get_parameter('action_name').value)
         lf = self.get_parameter('lane_follower').value.rstrip('/')
         latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
@@ -72,6 +87,23 @@ class LaneMission(Node):
         self.enable_pub.publish(Bool(data=False))   # nothing drives until we are ready
         self.create_timer(0.5, self.tick)
 
+    def on_gps_odom(self, _msg):
+        self.gps_ready = True
+
+    def nav2_active(self):
+        """Poll bt_navigator's lifecycle state; True once it is active."""
+        if self.nav_active:
+            return True
+        if self.pending_state is None:
+            if self.nav_state.service_is_ready():
+                self.pending_state = self.nav_state.call_async(GetState.Request())
+        elif self.pending_state.done():
+            result = self.pending_state.result()
+            self.nav_active = result is not None and \
+                result.current_state.id == State.PRIMARY_STATE_ACTIVE
+            self.pending_state = None
+        return self.nav_active
+
     def now_s(self):
         return self.get_clock().now().nanoseconds * 1e-9
 
@@ -85,6 +117,9 @@ class LaneMission(Node):
     # ------------------------------------------------------------- startup
     def startup(self):
         """Convert the GPS targets, then start once Nav2 is up. True when started."""
+        if not self.gps_ready:
+            self.say('waiting for the GPS datum (navsat /odometry/gps)')
+            return False
         if len(self.nml_map) < len(self.gps):
             if self.pending_conversion is None:
                 if not self.from_ll.service_is_ready():
@@ -102,8 +137,8 @@ class LaneMission(Node):
                 self.pending_conversion = None
             return False
         pose = self.pose()
-        if pose is None or not self.nav.server_is_ready():
-            self.say('waiting for TF and Nav2')
+        if pose is None or not self.nav.server_is_ready() or not self.nav2_active():
+            self.say('waiting for TF and an active Nav2')
             return False
         self.mission = Mission(nml=self.nml_map, params=self.params)
         self.execute(self.mission.begin(*pose, self.now_s()))
