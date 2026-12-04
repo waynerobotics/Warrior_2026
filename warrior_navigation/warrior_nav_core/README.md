@@ -74,8 +74,9 @@ when using a rolling global map. The new GPS simulation avoids this manual
 origin configuration by using `/fromLL`.
 
 For the complete P37 environment and its generated four-target mission, use
-`pixi run launch-igvc2027-gazebo` or
-`pixi run launch-igvc2027-isaac`; see the
+`pixi run launch-igvc2027-gazebo-gps-waypoint` or
+`pixi run launch-igvc2027-isaac-gps-waypoint`
+(the full lap with lane following: `launch-igvc2027-gazebo` / `launch-igvc2027-isaac`); see the
 [2027 course guide](../../warrior_simulation/igvc2027/README.md).
 
 Both GPS mission launchers accept `use_wheel_odometry:=true` (default) or

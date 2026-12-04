@@ -21,8 +21,10 @@ automatically.
 | Manual swerve simulation | `pixi run launch-sim` |
 | Autonomous swerve simulation | `pixi run launch-nav-sim` |
 | GPS waypoint simulation | `pixi run launch-gps-sim` |
-| Full 2027 AutoNav course + GPS mission | `pixi run launch-igvc2027-gazebo` |
-| Isaac Warrior + GPS mission | `pixi run launch-igvc2027-isaac` |
+| 2027 AutoNav full lap (lanes + no-man's-land), Gazebo | `pixi run launch-igvc2027-gazebo` |
+| 2027 AutoNav GPS mission only (four no-man's-land targets), Gazebo | `pixi run launch-igvc2027-gazebo-gps-waypoint` |
+| 2027 AutoNav full lap, Isaac | `pixi run launch-igvc2027-isaac` |
+| 2027 AutoNav GPS mission only, Isaac | `pixi run launch-igvc2027-isaac-gps-waypoint` |
 | Real swerve teleop | `pixi run launch-real` |
 | **Drive real swerve (Xbox)** | `ros2 launch warrior_bringup warrior_swerve_teleop.launch.py` |
 | Swerve sim | `ros2 launch warrior_bringup swerve_sim.launch.py` |

@@ -1,0 +1,8 @@
+# Isaac Sim overrides on top of lane_segmentation.yaml (classic mask).
+# Isaac's ray-traced sun renders the pavement at ~180-195 and the white lines
+# only ~30 brighter, so the default min_contrast 30 rejects almost every line
+# pixel. 15 keeps both lane lines; 10 starts picking up parking-lot paint and
+# shadow edges (checked on a 640x480 Isaac RealSense frame, 2026-12-03).
+lane_segmentation:
+  ros__parameters:
+    min_contrast: 15

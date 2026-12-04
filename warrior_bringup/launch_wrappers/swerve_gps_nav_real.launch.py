@@ -114,7 +114,7 @@ def _setup(context):
     )
     rviz = Node(
         package='rviz2', executable='rviz2', name='nav2_rviz', output='screen',
-        arguments=['-d', share('warrior_bringup', 'rviz', 'warrior.gps_nav.rviz')],
+        arguments=['-d', share('warrior_bringup', 'rviz', 'warrior.gps_nav_real.rviz')],
         parameters=[{'use_sim_time': False}],
     )
     # Pad and Nav2 are arbitrated before the controller; see twist_mux_real.yaml.

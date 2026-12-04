@@ -114,6 +114,8 @@ def main():
                         help='Capture at this simulation time; 0 captures the final frame')
     parser.add_argument('--report', type=Path)
     parser.add_argument('--debug-cloud', type=Path, help='Optional final measured cloud as compressed NumPy data')
+    parser.add_argument('--spawn', type=float, nargs=4, metavar=('X', 'Y', 'Z', 'YAW'),
+                        help='Override the scene spawn: ENU metres and heading in radians')
     parser.add_argument('--camera', choices=('follow', 'overview', 'eye'), default='follow')
     parser.add_argument('--realtime', action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument('--rgbd', action='store_true',
@@ -227,7 +229,7 @@ def main():
         world = World(physics_dt=1/120, rendering_dt=1/60, stage_units_in_meters=1.0,
                       physics_prim_path='/World/PhysicsScene', device='cpu')
         robot = world.scene.add(SingleArticulation(prim_path=articulation_path, name='warrior'))
-        spawn = scene['spawn']
+        spawn = [*args.spawn[:3], 0.0, 0.0, args.spawn[3]] if args.spawn else scene['spawn']
         yaw = spawn[5]
         orientation = euler_angles_to_quat(np.array(spawn[3:6]))
         robot.set_world_pose(position=np.array(spawn[:3]), orientation=orientation)
