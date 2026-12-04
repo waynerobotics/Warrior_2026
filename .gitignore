@@ -64,5 +64,7 @@ trt_calibration_images*
 # End of file
 
 
-# Per-Jetson TensorRT engine; regenerate with trtexec (see warrior_perception/README.md)
-warrior_perception/neural_engine/models/resnet18.engine
+# TensorRT engines are tied to one GPU / driver / TensorRT version: build them
+# on each machine with trtexec (see warrior_perception/README.md and
+# PERCEPTION_SETUP.md). Only the portable ONNX model is tracked.
+*.engine

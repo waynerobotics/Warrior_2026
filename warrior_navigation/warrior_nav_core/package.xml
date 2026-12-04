@@ -17,7 +17,6 @@
   <exec_depend>std_msgs</exec_depend>
   <exec_depend>tf2_ros</exec_depend>
   <exec_depend>geographic_msgs</exec_depend>
-  <exec_depend>gps_localization</exec_depend>
   <exec_depend>robot_localization</exec_depend>
   <exec_depend>visualization_msgs</exec_depend>
   <exec_depend>ament_index_python</exec_depend>

@@ -94,19 +94,19 @@ Not needed if you are only bringing up the camera + inference path.
 
 ## Step 2 — Convert the TRT engine to FP16
 
-The repo ships `neural_engine/inference/resnet_fp32.engine` built on a desktop.
-**You must rebuild it on the Jetson** — TRT engines are not portable across GPU
-architectures. Rebuild as FP16 for best Jetson throughput (~2× faster than FP32).
+The repo ships only the ONNX model; no TensorRT engine is tracked (`*.engine`
+is git-ignored). **Build the engine on each machine** — TRT engines are not
+portable across GPU architectures, drivers or TensorRT versions. Rebuild as FP16 for best Jetson throughput (~2× faster than FP32).
 
 ### 2a. Locate the ONNX model
 ```bash
-ls warrior_perception/neural_engine/inference/resnet18.onnx
+ls warrior_perception/neural_engine/models/resnet18.onnx
 ```
 
 ### 2b. Build the FP16 engine with `trtexec`
 ```bash
 /usr/src/tensorrt/bin/trtexec \
-  --onnx=warrior_perception/neural_engine/inference/resnet18.onnx \
+  --onnx=warrior_perception/neural_engine/models/resnet18.onnx \
   --fp16 \
   --saveEngine=/opt/warrior/models/resnet18_fp16.engine \
   --minShapes=input:1x3x640x1280 \

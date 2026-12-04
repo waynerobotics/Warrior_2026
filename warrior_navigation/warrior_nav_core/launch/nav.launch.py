@@ -23,7 +23,6 @@ def launch_setup(context, *args, **kwargs):
     waypoint_file = LaunchConfiguration('waypoint_file').perform(context)
 
     warrior_nav_pkg = get_package_share_directory('warrior_nav_core')
-    gps_localization_pkg = get_package_share_directory('gps_localization')
 
     practice_waypoints_file = os.path.join(
         warrior_nav_pkg,
@@ -43,24 +42,10 @@ def launch_setup(context, *args, **kwargs):
         'demo_waypoints.yaml'
     )
 
-    competition_waypoints_real_file = os.path.join(
-        gps_localization_pkg,
-        'config',
-        'competition_waypoints.yaml'
-    )
-
-    practice_waypoints_real_file = os.path.join(
-        gps_localization_pkg,
-        'config',
-        'practice_waypoints.yaml'
-    )
-
     waypoint_files = {
         'practice_nav': practice_waypoints_file,
         'real_nav': real_waypoints_file,
         'demo_nav': demo_waypoints_file,
-        'competition_gps': competition_waypoints_real_file,
-        'practice_gps': practice_waypoints_real_file,
     }
 
     if waypoint_file not in waypoint_files:
@@ -110,8 +95,7 @@ def generate_launch_description():
     declare_waypoint_file = DeclareLaunchArgument(
         'waypoint_file',
         default_value='real_nav',
-        description='Warrior_nav waypoint: practice_nav, real_nav, demo_nav,' \
-        'gps_localizatoin waypoints: competition_gps, practice_gps'
+        description='Waypoint set: practice_nav, real_nav or demo_nav'
     )
 
     warrior_nav = FindPackageShare('warrior_nav_core')
