@@ -5,8 +5,8 @@ ROS 2 stack for Wayne Robotics' 2026 IGVC entry. The Pixi lock targets Linux
 
 <table>
   <tr>
-    <td width="47%"><img src="docs/images/igvc2027_gazebo.jpg" alt="Warrior in the Gazebo IGVC 2027 AutoNav course"></td>
-    <td width="53%"><img src="docs/images/igvc2027_rviz.jpg" alt="RViz: Nav2 costmap and planned path through the no-man's-land drums"></td>
+    <td width="50%"><img src="docs/images/igvc2027_gazebo.jpg" alt="Warrior in the Gazebo IGVC 2027 AutoNav course"></td>
+    <td width="50%"><img src="docs/images/igvc2027_rviz.jpg" alt="RViz: Nav2 costmap and planned path through the no-man's-land drums"></td>
   </tr>
   <tr>
     <td align="center"><sub>IGVC 2027 AutoNav course in Gazebo (<code>pixi run launch-igvc2027-gazebo</code>)</sub></td>
