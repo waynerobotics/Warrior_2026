@@ -33,7 +33,7 @@ def generate_launch_description():
         ('spawn_yaw', '1.5918', 'Spawn heading (rad, ENU), along the lane'),
         ('nml_waypoint_file', str(nav_cfg / 'igvc2027_autonav_nml_waypoints.yaml'),
          'No-man\'s-land GPS targets: entrance, interior..., exit'),
-        ('mask_source', 'neural', "Lane pixels: 'neural' (neural_engine) or 'classic'"),
+        ('mask_source', 'classic', "Lane pixels: 'classic' threshold (simulation) or 'neural' (neural_engine)"),
     ]
     sim = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(str(bringup / 'igvc2027_autonav.launch.py')),
