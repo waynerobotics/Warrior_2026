@@ -12,6 +12,14 @@ ROS 2 stack for Wayne Robotics' 2026 IGVC entry. The Pixi lock targets Linux
     <td align="center"><sub>IGVC 2027 AutoNav course in Gazebo (<code>pixi run launch-igvc2027-gazebo</code>)</sub></td>
     <td align="center"><sub>RViz: Nav2 costmap and planned path through the no-man's-land drums</sub></td>
   </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/igvc2027_isaac_lane.jpg" alt="Warrior following the lane in Isaac Sim"></td>
+    <td width="50%"><img src="docs/images/igvc2027_isaac_lane_detection.jpg" alt="Lane detection on the Isaac RealSense camera, detected white line in green"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Lane mission in Isaac Sim (<code>pixi run launch-igvc2027-isaac-lane-mission</code>)</sub></td>
+    <td align="center"><sub>Lane detection on the simulated RealSense: detected white line in green</sub></td>
+  </tr>
 </table>
 
 ## Quick start
