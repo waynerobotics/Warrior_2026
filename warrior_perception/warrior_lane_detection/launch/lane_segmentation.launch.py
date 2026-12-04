@@ -45,10 +45,13 @@ def lane_nodes(context, use_sim_time):
                 'sky_zone_frac': 0.0,
                 'robot_body_frac': 1.0,
             }]))
+    # Optional second file with a few overrides (e.g. Isaac's lower contrast).
+    extra = LaunchConfiguration('extra_params_file').perform(context)
+    extra_params = [extra] if extra else []
     actions.append(Node(
         package='warrior_lane_detection', executable='lane_segmentation',
         name='lane_segmentation', output='screen',
-        parameters=[LaunchConfiguration('params_file'), {
+        parameters=[LaunchConfiguration('params_file'), *extra_params, {
             'use_sim_time': use_sim_time,
             'mask_source': mask_source,
             'image_topic': LaunchConfiguration('image_topic'),
@@ -65,6 +68,8 @@ def generate_launch_description():
         DeclareLaunchArgument('use_sim_time', default_value='true'),
         DeclareLaunchArgument('params_file', default_value=PathJoinSubstitution(
             [FindPackageShare('warrior_lane_detection'), 'config', 'lane_segmentation.yaml'])),
+        DeclareLaunchArgument('extra_params_file', default_value='',
+                              description='Optional overrides applied after params_file'),
         DeclareLaunchArgument('mask_source', default_value='classic',
                               description="'neural' (neural_engine) or 'classic'"),
         DeclareLaunchArgument('image_topic', default_value='/camera/image_raw'),

@@ -63,6 +63,12 @@ def generate_launch_description():
             value = LaunchConfiguration(name).perform(context)
             if value:
                 command.extend(['--' + name, value])
+        spawn = [LaunchConfiguration(name).perform(context)
+                 for name in ('spawn_x', 'spawn_y', 'spawn_z', 'spawn_yaw')]
+        if any(spawn):
+            if not all(spawn):
+                raise RuntimeError('Set all of spawn_x, spawn_y, spawn_z and spawn_yaw, or none')
+            command.extend(['--spawn', *spawn])
         debug_cloud = LaunchConfiguration('debug_cloud').perform(context)
         if debug_cloud:
             command.extend(['--debug-cloud', debug_cloud])
@@ -85,7 +91,10 @@ def generate_launch_description():
             # Explicit: the parent's Nav2 params_file would otherwise leak in.
             # Simulation uses the classic threshold mask; neural_engine is real-robot only.
             launch_arguments={'use_sim_time': 'true', 'mask_source': 'classic', 'params_file': share(
-                'warrior_lane_detection', 'config', 'lane_segmentation.yaml')}.items())])
+                'warrior_lane_detection', 'config', 'lane_segmentation.yaml'),
+                # Isaac renders the pavement much brighter than Gazebo.
+                'extra_params_file': share(
+                'warrior_lane_detection', 'config', 'lane_segmentation_isaac.yaml')}.items())])
     localization = include('warrior_localization', 'gps_sim.launch.py', {
         'use_sim_time': 'true', 'use_wheel_odometry': LaunchConfiguration('use_wheel_odometry'),
         'params_file': share('warrior_localization', 'config', 'gps_sim_ekf.yaml')})
@@ -121,12 +130,16 @@ def generate_launch_description():
     arguments = [
         ('stage_file', str(isaac / 'worlds/igvc2027_autonav.usda'), 'Generated Isaac course USD'),
         ('scene_file', str(root / 'warrior_simulation/igvc2027/scene.json'), 'Shared spawn and GPS datum'),
+        ('spawn_x', '', 'Spawn east (m); empty = the scene spawn at the no-man\'s-land entrance'),
+        ('spawn_y', '', 'Spawn north (m)'),
+        ('spawn_z', '', 'Spawn height (m), terrain + 0.1'),
+        ('spawn_yaw', '', 'Spawn heading (rad, ENU)'),
         ('headless', 'false', 'Run without the Isaac GUI'),
         ('seconds', '0', 'Stop after this many simulation seconds; 0 runs until closed'),
         ('port', '17427', 'Local UDP telemetry port; commands use the next port'),
         ('gps_noise_stddev', '-1.0', 'Optional isotropic GNSS sigma override in meters; -1 uses MTi-680G RTK defaults'),
         ('use_wheel_odometry', 'true', 'Fuse wheel encoders with GNSS/INS; false uses GNSS/INS alone'),
-        ('launch_rviz', 'false', 'Also open the ROS navigation view'),
+        ('launch_rviz', 'true', 'Also open the ROS navigation view (after Nav2 is active)'),
         ('use_lane_detection', 'true', 'Render the RGB-D camera and add detected white lanes to the Nav2 costmaps'),
         ('autostart_waypoints', 'true', 'Begin the GPS mission after sensors and Nav2 are ready'),
         ('nav_ready_timeout', '240.0', 'Sensor/localization startup timeout in wall seconds'),
