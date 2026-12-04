@@ -152,8 +152,8 @@ def main():
     try:
         import numpy as np
         # Pure NumPy algorithm shared with the Gazebo ROS lidar adapter.
-        sys.path.insert(0, str(ROOT / 'warrior_navigation'))
-        from warrior_navigation.ground_filter import obstacle_mask, estimate_ground_plane
+        sys.path.insert(0, str(ROOT / 'warrior_navigation' / 'warrior_nav_core'))
+        from warrior_nav_core.ground_filter import obstacle_mask, estimate_ground_plane
         import omni.kit.commands
         import omni.usd
         from isaacsim.core.api import World

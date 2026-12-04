@@ -479,7 +479,7 @@ def build(config, boundary):
 
 LAP_SPACING = 24          # centreline samples between lap targets (~5.9 m)
 LAP_CLEARANCE_M = 0.3     # free space kept between robot body and any drum
-ROBOT_RADIUS_M = 0.75     # nav2_gps_sim_params.yaml robot_radius
+ROBOT_RADIUS_M = 0.80     # nav2_gps_sim_params.yaml global_costmap robot_radius
 DRUM_RADIUS_M = 0.30
 
 
@@ -553,7 +553,7 @@ def main():
     boundary=json.loads((HERE/'reference'/'p37_boundary.geojson').read_text())
     scene=build(config,boundary['geometry'])
     (HERE/'scene.json').write_text(json.dumps(scene,indent=2)+'\n')
-    nav=ROOT/'warrior_navigation'/'config'
+    nav=ROOT/'warrior_navigation'/'warrior_nav_core'/'config'
     profile = dict(world_name='igvc2027_autonav.world',
                    spawn_x=scene['spawn'][0], spawn_y=scene['spawn'][1],
                    spawn_z=scene['spawn'][2], spawn_yaw=scene['spawn'][5],

@@ -80,7 +80,7 @@ running another robot simulation concurrently. The default telemetry port is
 `warrior_lane_detection` turns white ground paint into two flat clouds:
 `/perception/lane_points` marks and `/perception/lane_free_points` clears the
 `lane_layer` in both Nav2 costmaps
-([nav2_gps_sim_params.yaml](../../warrior_navigation/config/nav2_gps_sim_params.yaml)).
+([nav2_gps_sim_params.yaml](../../warrior_navigation/warrior_nav_core/config/nav2_gps_sim_params.yaml)).
 Clearing raytraces from the camera starting 1.2 m out, so lines that have
 slipped below the camera's field of view stay in the map.
 Debug view: `/perception/lane_debug` (green = lane, dimmed = not ground).

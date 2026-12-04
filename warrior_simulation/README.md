@@ -10,6 +10,7 @@ Gazebo and Isaac Sim environments and robot simulation for Warrior. See the
 | [warrior_gazebo](warrior_gazebo/) | `ament_cmake` | Sim worlds (`worlds/`) + SDF models (`models/`). No nodes/launch — see its [README](warrior_gazebo/README.md) for the full worlds + models tables. |
 | [igvc2027](igvc2027/) | Course generator | Shared georeferenced AutoNav geometry, materials, GPS targets and references. |
 | [warrior_isaac](warrior_isaac/) | Isaac Sim 5.1 + ROS adapter | USD course, physical Warrior articulation, lidar/IMU/encoder sensors and GPS navigation; requires an existing Isaac installation. |
+| [warrior_mti680g_sim](warrior_mti680g_sim/) | `ament_cmake` | Xsens MTi-680G simulation: adapts Gazebo's native IMU and NavSat sensors to `/imu/data`, a NavSatFix and the antenna-point ENU velocity, with rates, mounting and noise from `warrior_description/config/mti680g.yaml`. See its [README](warrior_mti680g_sim/README.md). |
 
 ## Stack
 

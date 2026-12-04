@@ -97,7 +97,7 @@ def _setup(context):
         'params_file': LaunchConfiguration('ekf_params_file'),
     })
     obstacle_scan = Node(
-        package='warrior_navigation', executable='ground_obstacle_scan',
+        package='warrior_nav_core', executable='ground_obstacle_scan',
         name='navigation_obstacle_scan', output='screen',
         parameters=[{
             'use_sim_time': False,
@@ -173,7 +173,7 @@ def _setup(context):
         mission.append(rviz)
     if flag('autostart_waypoints'):
         mission.append(Node(
-            package='warrior_navigation', executable='nav2_gps_waypoint_follower',
+            package='warrior_nav_core', executable='nav2_gps_waypoint_follower',
             name='nav2_gps_waypoint_follower', output='screen',
             parameters=[{
                 'use_sim_time': False,
@@ -227,9 +227,9 @@ def generate_launch_description():
         ('intermediate_goal_distance', '20.0',
          'Subgoal distance; keep below half the global costmap width minus margin'),
         ('waypoint_file',
-         share('warrior_navigation', 'config', 'igvc2027_no_mans_land_waypoints.yaml'),
+         share('warrior_nav_core', 'config', 'igvc2027_no_mans_land_waypoints.yaml'),
          'YAML containing waypoints: latitude, longitude, yaw (ENU radians)'),
-        ('params_file', share('warrior_navigation', 'config', 'nav2_gps_sim_params.yaml'),
+        ('params_file', share('warrior_nav_core', 'config', 'nav2_gps_sim_params.yaml'),
          'Nav2 mapless GPS parameters (use_sim_time is rewritten to false)'),
         ('ekf_params_file', share('warrior_localization', 'config', 'gps_sim_ekf.yaml'),
          'Dual EKF / navsat tuning; same MTi-680G topic contract as the simulator'),

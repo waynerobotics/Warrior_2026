@@ -64,10 +64,10 @@ captures.
 
 The GPS mission uses the same `waypoints` YAML schema as `demo_waypoints.yaml`:
 
-- [Four no-man's-land targets](../../warrior_navigation/config/igvc2027_autonav_nml_waypoints.yaml)
-- [Two-target long-leg diagnostic](../../warrior_navigation/config/igvc2027_autonav_long_leg.yaml)
-- [Generated spawn profile](../../warrior_navigation/config/igvc2027_autonav_sim.yaml)
-- [Full-lap reference targets](../../warrior_navigation/config/igvc2027_autonav_reference_lap.yaml)
+- [Four no-man's-land targets](../../warrior_navigation/warrior_nav_core/config/igvc2027_autonav_nml_waypoints.yaml)
+- [Two-target long-leg diagnostic](../../warrior_navigation/warrior_nav_core/config/igvc2027_autonav_long_leg.yaml)
+- [Generated spawn profile](../../warrior_navigation/warrior_nav_core/config/igvc2027_autonav_sim.yaml)
+- [Full-lap reference targets](../../warrior_navigation/warrior_nav_core/config/igvc2027_autonav_reference_lap.yaml)
 
 The full-lap file is a diagnostic lap, not a competition mission: in the
 lanes it samples the centerline every ~5.9 m, sliding each target along it
@@ -93,7 +93,7 @@ building the packages:
 
 ```bash
 pixi run ros2 launch warrior_bringup igvc2027_autonav.launch.py \
-  waypoint_file:="$(pwd)/warrior_navigation/config/igvc2027_autonav_long_leg.yaml"
+  waypoint_file:="$(pwd)/warrior_navigation/warrior_nav_core/config/igvc2027_autonav_long_leg.yaml"
 ```
 
 This mission visits the first and last no-man's-land markers, separated by
@@ -219,7 +219,7 @@ waypoint files together:
 
 ```bash
 pixi run build-igvc2027-course
-pixi run python -m pytest warrior_simulation/igvc2027/test warrior_navigation/test
+pixi run python -m pytest warrior_simulation/igvc2027/test warrior_navigation/warrior_nav_core/test
 bash warrior_simulation/warrior_isaac/validate_stage.sh \
   --scene warrior_simulation/igvc2027/scene.json
 pixi run ign sdf -k warrior_simulation/warrior_gazebo/worlds/igvc2027_autonav.world

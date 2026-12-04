@@ -100,7 +100,7 @@ def generate_launch_description():
         'timeout_sec': ParameterValue(LaunchConfiguration('nav_ready_timeout'), value_type=float)}])
     activate = Node(package='warrior_bringup', executable='activate_nav2.py', output='screen', parameters=[{
         'timeout_sec': 90.0, 'discovery_settle_sec': 2.0}])
-    follower = Node(package='warrior_navigation', executable='nav2_gps_waypoint_follower', output='screen',
+    follower = Node(package='warrior_nav_core', executable='nav2_gps_waypoint_follower', output='screen',
         condition=IfCondition(LaunchConfiguration('autostart_waypoints')), parameters=[{
         'use_sim_time': True, 'waypoint_file': LaunchConfiguration('waypoint_file'),
         'conversion_mode': 'from_ll', 'global_frame': 'map', 'robot_base_frame': 'base_footprint',
@@ -129,8 +129,8 @@ def generate_launch_description():
         ('use_lane_detection', 'true', 'Render the RGB-D camera and add detected white lanes to the Nav2 costmaps'),
         ('autostart_waypoints', 'true', 'Begin the GPS mission after sensors and Nav2 are ready'),
         ('nav_ready_timeout', '240.0', 'Sensor/localization startup timeout in wall seconds'),
-        ('waypoint_file', share('warrior_navigation', 'config', 'igvc2027_autonav_nml_waypoints.yaml'), 'GPS waypoint YAML'),
-        ('params_file', share('warrior_navigation', 'config', 'nav2_gps_sim_params.yaml'), 'Nav2 configuration'),
+        ('waypoint_file', share('warrior_nav_core', 'config', 'igvc2027_autonav_nml_waypoints.yaml'), 'GPS waypoint YAML'),
+        ('params_file', share('warrior_nav_core', 'config', 'nav2_gps_sim_params.yaml'), 'Nav2 configuration'),
         ('capture', '', 'Optional final rendered PNG path'),
         ('capture_time', '0', 'Capture at this simulation second; 0 captures the final frame'),
         ('report', '', 'Optional final physics and sensor validation JSON path'),

@@ -30,7 +30,7 @@
   },
   "automated_checks": {
     "focused_tests": {
-      "command": "pixi run --locked python -m pytest warrior_simulation/igvc2027/test warrior_navigation/test",
+      "command": "pixi run --locked python -m pytest warrior_simulation/igvc2027/test warrior_navigation/warrior_nav_core/test",
       "passed": 63,
       "duration_seconds": 20.09
     },
@@ -94,7 +94,7 @@
       "package": "libignition-gazebo6",
       "default_mission": {
         "status": "passed",
-        "waypoint_file": "../../warrior_navigation/config/igvc2027_autonav_nml_waypoints.yaml",
+        "waypoint_file": "../../warrior_navigation/warrior_nav_core/config/igvc2027_autonav_nml_waypoints.yaml",
         "requested_gps_targets": 4,
         "completed_gps_targets": 4,
         "successful_navigation_legs": 4,
@@ -107,7 +107,7 @@
       },
       "long_leg_diagnostic": {
         "status": "passed",
-        "waypoint_file": "../../warrior_navigation/config/igvc2027_autonav_long_leg.yaml",
+        "waypoint_file": "../../warrior_navigation/warrior_nav_core/config/igvc2027_autonav_long_leg.yaml",
         "requested_gps_targets": 2,
         "completed_gps_targets": 2,
         "successful_navigation_legs": 3,
@@ -154,7 +154,7 @@
       "driver": "580.178.04",
       "default_mission": {
         "status": "passed",
-        "waypoint_file": "../../warrior_navigation/config/igvc2027_autonav_nml_waypoints.yaml",
+        "waypoint_file": "../../warrior_navigation/warrior_nav_core/config/igvc2027_autonav_nml_waypoints.yaml",
         "requested_gps_targets": 4,
         "completed_gps_targets": 4,
         "successful_navigation_legs": 4,
@@ -250,15 +250,15 @@
   "validated_at_utc": "2026-11-01T05:12:33+00:00",
   "navigation_sources": [
     {
-      "file": "../../warrior_navigation/warrior_navigation/ground_filter.py",
+      "file": "../../warrior_navigation/warrior_nav_core/warrior_nav_core/ground_filter.py",
       "sha256": "04ef0bbd9de7aef59d9074f4dee3d33e8092fe27cea9545fb0297c20a13ffbd0"
     },
     {
-      "file": "../../warrior_navigation/warrior_navigation/nav2_gps_waypoint_follower.py",
+      "file": "../../warrior_navigation/warrior_nav_core/warrior_nav_core/nav2_gps_waypoint_follower.py",
       "sha256": "767b5e3483df381d13b18495cf85a27a411d25335887116b60fa35bda4ac9aa0"
     },
     {
-      "file": "../../warrior_navigation/config/nav2_gps_sim_params.yaml",
+      "file": "../../warrior_navigation/warrior_nav_core/config/nav2_gps_sim_params.yaml",
       "sha256": "3aebca3dda4a249d8141aab3829f1dc2de45a0d36ed1b606b8d95b355a9860cb"
     }
   ]

@@ -20,7 +20,7 @@ from launch_ros.actions import Node
 def generate_launch_description():
     bringup = Path(get_package_share_directory('warrior_bringup')) / 'launch'
     lanes = Path(get_package_share_directory('warrior_lane_detection')) / 'launch'
-    nav_cfg = Path(get_package_share_directory('warrior_navigation')) / 'config'
+    nav_cfg = Path(get_package_share_directory('warrior_nav_core')) / 'config'
     use_sim_time = {'use_sim_time': True}
 
     arguments = [
@@ -49,10 +49,10 @@ def generate_launch_description():
     segmentation = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(str(lanes / 'lane_segmentation.launch.py')),
         launch_arguments={'mask_source': LaunchConfiguration('mask_source')}.items())
-    follower = Node(package='warrior_navigation', executable='lane_follower',
+    follower = Node(package='warrior_nav_core', executable='lane_follower',
                     name='lane_follower', output='screen',
                     parameters=[{**use_sim_time, 'enabled': False}])
-    mission = Node(package='warrior_navigation', executable='lane_mission',
+    mission = Node(package='warrior_nav_core', executable='lane_mission',
                    name='lane_mission', output='screen',
                    parameters=[{**use_sim_time,
                                 'waypoint_file': LaunchConfiguration('nml_waypoint_file')}])

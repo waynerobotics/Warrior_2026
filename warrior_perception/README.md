@@ -9,8 +9,8 @@ Jetson bring-up / driver / network detail → [PERCEPTION_SETUP.md](PERCEPTION_S
 
 | Package | Build | Executable(s) / launch | Purpose |
 | --- | --- | --- | --- |
-| [unitree_l2_lidar](unitree_l2_lidar/) | `ament_cmake` | `unitree_l2.launch.py` | Launch + config wrapper around upstream `unitree_lidar_ros2_node`. |
-| [unilidar_sdk2/](unilidar_sdk2/) | vendored | provides `unitree_lidar_ros2` | Unitree SDK (C++ lib + ROS 2 driver). Cloned from `github.com/unitreerobotics/unilidar_sdk2`. |
+| [unitree_l2_lidar](../third_party/unitree_l2_lidar/) | `ament_cmake` | `unitree_l2.launch.py` | Launch + config wrapper around upstream `unitree_lidar_ros2_node`. |
+| [unilidar_sdk2/](../third_party/unilidar_sdk2/) | vendored | provides `unitree_lidar_ros2` | Unitree SDK (C++ lib + ROS 2 driver; the upstream ROS 1 driver is removed). Cloned from `github.com/unitreerobotics/unilidar_sdk2`. |
 | [insta360_camera](insta360_camera/) | `ament_cmake` | `insta360_node` · `insta360.launch.py` | C++ V4L2 driver for Insta360 X4/X5 in UVC/webcam mode → `camera/image_raw`. |
 | [neural_engine](neural_engine/) | `ament_cmake` | `multitask_node`, `seg_viz_node` · `multitask.launch.py` | TensorRT multitask net (ResNet18): image → `ai/seg_mask` (lane) + `ai/detections`. Engine is per-Jetson, rebuilt with `trtexec`. |
 | [warrior_lane_detection](warrior_lane_detection/) | `ament_python` | `lane_segmentation` · `lane_segmentation.launch.py` | Lane mask → ground-projected lane / pothole / free clouds (depth + TF) for the Nav2 `lane_layer`. Mask from `neural_engine` (default) or a classic white test. |

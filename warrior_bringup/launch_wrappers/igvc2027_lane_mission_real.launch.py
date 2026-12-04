@@ -66,10 +66,10 @@ def generate_launch_description():
             'mask_source': LaunchConfiguration('mask_source'),
             'robot_state_publisher': 'false',
         }.items())
-    follower = Node(package='warrior_navigation', executable='lane_follower',
+    follower = Node(package='warrior_nav_core', executable='lane_follower',
                     name='lane_follower', output='screen',
                     parameters=[{'use_sim_time': False, 'enabled': False}])
-    mission = Node(package='warrior_navigation', executable='lane_mission',
+    mission = Node(package='warrior_nav_core', executable='lane_mission',
                    name='lane_mission', output='screen',
                    parameters=[{'use_sim_time': False,
                                 'waypoint_file': LaunchConfiguration('nml_waypoint_file')}])

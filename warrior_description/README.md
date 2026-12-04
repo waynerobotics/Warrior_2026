@@ -66,7 +66,7 @@ graph TD
 | MTi-680G single GNSS antenna | `navsat` | `/mti680g/navsat` | `gnss_antenna_frame` |
 
 The [MTi-680G profile](config/mti680g.yaml) configures mounting, rates, and the
-measurement model. The native [MTi-680G adapter](../warrior_mti680g_sim/README.md)
+measurement model. The native [MTi-680G adapter](../warrior_simulation/warrior_mti680g_sim/README.md)
 publishes `/imu/data`, `/gnss/fix`, and `/gnss/velocity` with noise and covariance.
 The body dimensions and mass match the MTi-680G; mounting offsets remain
 provisional. `/odom_gt` remains available only for evaluation.

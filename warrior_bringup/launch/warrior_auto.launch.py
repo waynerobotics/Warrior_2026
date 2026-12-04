@@ -29,7 +29,7 @@ def generate_launch_description():
     # package locations
     desc_pkg = FindPackageShare("warrior_description")
     control_pkg = FindPackageShare("warrior_control")
-    nav_pkg = FindPackageShare("warrior_navigation")
+    nav_pkg = FindPackageShare("warrior_nav_core")
     driver_pkg = FindPackageShare("warrior_driver")
     gps_pkg = FindPackageShare("gps_localization")
 
