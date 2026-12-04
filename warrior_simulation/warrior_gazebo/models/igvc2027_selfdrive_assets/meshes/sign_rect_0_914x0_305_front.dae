@@ -1,0 +1,66 @@
+<?xml version='1.0' encoding='utf-8'?>
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">
+  <asset>
+    <contributor>
+      <authoring_tool>Warrior IGVC shared scene exporter</authoring_tool>
+    </contributor>
+    <created>2026-10-31T00:00:00Z</created>
+    <modified>2026-10-31T00:00:00Z</modified>
+    <unit name="metre" meter="1" />
+    <up_axis>Z_UP</up_axis>
+  </asset>
+  <library_geometries>
+    <geometry id="surface" name="surface">
+      <mesh>
+        <source id="positions">
+          <float_array id="positions_array" count="18">0.006 0.4572 -0.1524 0.006 -0.4572 -0.1524 0.006 -0.4572 0.1524 0.006 0.4572 -0.1524 0.006 -0.4572 0.1524 0.006 0.4572 0.1524</float_array>
+          <technique_common>
+            <accessor source="#positions_array" count="6" stride="3">
+              <param name="X" type="float" />
+              <param name="Y" type="float" />
+              <param name="Z" type="float" />
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="normals">
+          <float_array id="normals_array" count="18">-1 0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0</float_array>
+          <technique_common>
+            <accessor source="#normals_array" count="6" stride="3">
+              <param name="X" type="float" />
+              <param name="Y" type="float" />
+              <param name="Z" type="float" />
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="uv">
+          <float_array id="uv_array" count="12">1 0 0 0 0 1 1 0 0 1 1 1</float_array>
+          <technique_common>
+            <accessor source="#uv_array" count="6" stride="2">
+              <param name="S" type="float" />
+              <param name="T" type="float" />
+            </accessor>
+          </technique_common>
+        </source>
+        <vertices id="vertices">
+          <input semantic="POSITION" source="#positions" />
+        </vertices>
+        <triangles count="2">
+          <input semantic="VERTEX" source="#vertices" offset="0" />
+          <input semantic="NORMAL" source="#normals" offset="1" />
+          <input semantic="TEXCOORD" source="#uv" offset="2" set="0" />
+          <p>0 0 0 1 1 1 2 2 2 3 3 3 4 4 4 5 5 5</p>
+        </triangles>
+      </mesh>
+    </geometry>
+  </library_geometries>
+  <library_visual_scenes>
+    <visual_scene id="Scene">
+      <node id="surface_node" name="surface">
+        <instance_geometry url="#surface" />
+      </node>
+    </visual_scene>
+  </library_visual_scenes>
+  <scene>
+    <instance_visual_scene url="#Scene" />
+  </scene>
+</COLLADA>

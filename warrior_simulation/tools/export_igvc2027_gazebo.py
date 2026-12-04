@@ -163,6 +163,12 @@ def material_element(visual, material, asset_dir, source_dir):
     for tag, aliases in (("albedo_map", ("albedo_map", "albedo", "texture")),
                          ("normal_map", ("normal_map", "normal")),
                          ("roughness_map", ("roughness_map",))):
+        # A course reusing another course's textures names them by URI.
+        uri = material.get(tag.replace("_map", "_uri"))
+        if uri:
+            attrs = {"type": "tangent"} if tag == "normal_map" else {}
+            element(metal, tag, uri, **attrs)
+            continue
         filename = next((material[key] for key in aliases if material.get(key)), None)
         if not filename:
             continue
@@ -189,7 +195,10 @@ def box_surface(size, tile_m):
 def geometry_element(parent, obj, asset_dir, visual=False):
     geometry = element(parent, "geometry")
     kind = obj.get("type", obj.get("kind"))
-    if kind == "box" and not (visual and obj.get("uv_scale_m")):
+    if obj.get("mesh_uri"):
+        # Geometry already exported by another course; reference, don't copy.
+        element(element(geometry, "mesh"), "uri", obj["mesh_uri"])
+    elif kind == "box" and not (visual and obj.get("uv_scale_m")):
         element(element(geometry, "box"), "size", numbers(obj["size"]))
     elif kind in ("cylinder", "sphere"):
         primitive = element(geometry, kind)
@@ -346,7 +355,7 @@ def export_course(scene, output_world=DEFAULT_WORLD, asset_dir=DEFAULT_ASSETS, s
     names = [safe_name(obj["id"]) for obj in objects]
     if len(names) != len(set(names)):
         raise ValueError("Scene object names must be unique after SDF sanitization")
-    course_model = element(world, "model", name="igvc2027_course")
+    course_model = element(world, "model", name=scene.get("model_name", "igvc2027_course"))
     element(course_model, "static", "true")
     course_link = element(course_model, "link", name="course")
     for obj in objects:
@@ -354,7 +363,7 @@ def export_course(scene, output_world=DEFAULT_WORLD, asset_dir=DEFAULT_ASSETS, s
     # This directory contains only exporter-owned geometry. Remove meshes from
     # earlier course revisions so a rebuild packages exactly the current scene.
     mesh_names = {safe_name(obj["id"]) + ".dae" for obj in objects
-                  if obj["type"] in ("mesh", "polyline")
+                  if not obj.get("mesh_uri") and obj["type"] in ("mesh", "polyline")
                   or (obj["type"] == "box" and obj.get("uv_scale_m"))}
     for old_mesh in (asset_dir / "meshes").glob("*.dae"):
         if old_mesh.name not in mesh_names:

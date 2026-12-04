@@ -25,6 +25,7 @@ worlds get launched.
 | `competition.world` | Full IGVC course (barrels, track) — default for swerve_sim |
 | `igvc2027_no_mans_land.world` | Separate four-waypoint no-man's-land training approximation — default for `launch-gps-sim` |
 | `igvc2027_autonav.world` | Complete site-georeferenced AutoNav approximation with matching Isaac stage — `launch-igvc2027-gazebo` (full lap) / `launch-igvc2027-gazebo-gps-waypoint` (GPS targets only); [course guide](../igvc2027/README.md) |
+| `igvc2027_selfdrive.world`, `igvc2027_selfdrive_<scenario>.world` | IGVC 2027 Self Drive road network on P37; one world per rules test with its props — `launch-igvc2027-selfdrive scenario:=…`; [course guide](../igvc2027_selfdrive/README.md). Static course in `models/igvc2027_selfdrive_assets` |
 | `competition_no_barrels.world` | Competition layout minus obstacle barrels |
 | `fullTrack.world` | Long-form practice track |
 | `map1.world` | Practice map |

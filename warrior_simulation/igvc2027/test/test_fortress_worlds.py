@@ -20,6 +20,7 @@ SYSTEMS = {
 @pytest.mark.parametrize('filename', [
     'competition.world', 'igvc2027_no_mans_land.world', 'empty.world',
     'igvc2027_autonav.world',
+    *sorted(path.name for path in WORLDS.glob('igvc2027_selfdrive*.world')),
 ])
 def test_supported_worlds_load_required_native_fortress_systems(filename):
     """The gz-sim aliases only exist in Fortress 6.16 and newer."""

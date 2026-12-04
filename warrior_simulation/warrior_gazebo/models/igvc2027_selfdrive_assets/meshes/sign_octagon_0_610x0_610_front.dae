@@ -1,0 +1,66 @@
+<?xml version='1.0' encoding='utf-8'?>
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">
+  <asset>
+    <contributor>
+      <authoring_tool>Warrior IGVC shared scene exporter</authoring_tool>
+    </contributor>
+    <created>2026-10-31T00:00:00Z</created>
+    <modified>2026-10-31T00:00:00Z</modified>
+    <unit name="metre" meter="1" />
+    <up_axis>Z_UP</up_axis>
+  </asset>
+  <library_geometries>
+    <geometry id="surface" name="surface">
+      <mesh>
+        <source id="positions">
+          <float_array id="positions_array" count="54">0.006 0.3048 0.126252294 0.006 0.126252294 0.3048 0.006 -0.126252294 0.3048 0.006 0.3048 0.126252294 0.006 -0.126252294 0.3048 0.006 -0.3048 0.126252294 0.006 0.3048 0.126252294 0.006 -0.3048 0.126252294 0.006 -0.3048 -0.126252294 0.006 0.3048 0.126252294 0.006 -0.3048 -0.126252294 0.006 -0.126252294 -0.3048 0.006 0.3048 0.126252294 0.006 -0.126252294 -0.3048 0.006 0.126252294 -0.3048 0.006 0.3048 0.126252294 0.006 0.126252294 -0.3048 0.006 0.3048 -0.126252294</float_array>
+          <technique_common>
+            <accessor source="#positions_array" count="18" stride="3">
+              <param name="X" type="float" />
+              <param name="Y" type="float" />
+              <param name="Z" type="float" />
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="normals">
+          <float_array id="normals_array" count="54">1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0</float_array>
+          <technique_common>
+            <accessor source="#normals_array" count="18" stride="3">
+              <param name="X" type="float" />
+              <param name="Y" type="float" />
+              <param name="Z" type="float" />
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="uv">
+          <float_array id="uv_array" count="36">1 0.707106781 0.707106781 1 0.292893219 1 1 0.707106781 0.292893219 1 0 0.707106781 1 0.707106781 0 0.707106781 0 0.292893219 1 0.707106781 0 0.292893219 0.292893219 1.821232e-16 1 0.707106781 0.292893219 1.821232e-16 0.707106781 9.10615998e-17 1 0.707106781 0.707106781 9.10615998e-17 1 0.292893219</float_array>
+          <technique_common>
+            <accessor source="#uv_array" count="18" stride="2">
+              <param name="S" type="float" />
+              <param name="T" type="float" />
+            </accessor>
+          </technique_common>
+        </source>
+        <vertices id="vertices">
+          <input semantic="POSITION" source="#positions" />
+        </vertices>
+        <triangles count="6">
+          <input semantic="VERTEX" source="#vertices" offset="0" />
+          <input semantic="NORMAL" source="#normals" offset="1" />
+          <input semantic="TEXCOORD" source="#uv" offset="2" set="0" />
+          <p>0 0 0 1 1 1 2 2 2 3 3 3 4 4 4 5 5 5 6 6 6 7 7 7 8 8 8 9 9 9 10 10 10 11 11 11 12 12 12 13 13 13 14 14 14 15 15 15 16 16 16 17 17 17</p>
+        </triangles>
+      </mesh>
+    </geometry>
+  </library_geometries>
+  <library_visual_scenes>
+    <visual_scene id="Scene">
+      <node id="surface_node" name="surface">
+        <instance_geometry url="#surface" />
+      </node>
+    </visual_scene>
+  </library_visual_scenes>
+  <scene>
+    <instance_visual_scene url="#Scene" />
+  </scene>
+</COLLADA>

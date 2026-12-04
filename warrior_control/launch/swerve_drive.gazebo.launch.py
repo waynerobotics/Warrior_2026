@@ -86,6 +86,7 @@ def generate_launch_description():
     spawn_z = LaunchConfiguration('spawn_z')
     spawn_yaw = LaunchConfiguration('spawn_yaw')
     controller_params_file = LaunchConfiguration('controller_params_file')
+    front_camera = LaunchConfiguration('front_camera')
     
     # ----------------- path -----------------
     pkg_warrior_description = FindPackageShare("warrior_description")
@@ -136,7 +137,8 @@ def generate_launch_description():
 
     robot_description = ParameterValue(Command([
         'xacro ', QuotedCommandArgument(xacro_file), ' ',
-        QuotedCommandArgument(['controllers_file:=', controller_params_file]),
+        QuotedCommandArgument(['controllers_file:=', controller_params_file]), ' ',
+        QuotedCommandArgument(['front_camera:=', front_camera]),
     ]), value_type=str)
 
     # ----------------- nodes -----------------
@@ -316,6 +318,11 @@ def generate_launch_description():
             'spawn_yaw',
             default_value='0.0',
             description='Robot spawn heading about the world z axis (radians)'
+        ),
+        DeclareLaunchArgument(
+            'front_camera',
+            default_value='false',
+            description='Add the simulation-only level front RGB camera (/front_camera/image_raw)'
         ),
         DeclareLaunchArgument(
             'controller_params_file',

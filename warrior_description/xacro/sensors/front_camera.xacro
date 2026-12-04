@@ -1,0 +1,75 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ========== Simulation-only forward RGB camera ==========
+       The RealSense is pitched 25 deg down for lane detection and cannot see
+       signs or a standing pedestrian beyond a few metres. This wide, nearly
+       level camera gives camera-only agents (e.g. VLA/VLM policies in the
+       IGVC Self Drive scenarios) a driver's view. Not mounted on the real
+       robot; enabled with the gzsim xacro arg front_camera:=true.
+
+       Gazebo topics front_camera/image and front_camera/camera_info are
+       bridged to /front_camera/image_raw and /front_camera/camera_info. -->
+  <xacro:macro name="front_camera_macro"
+               params="parent xyz pitch:=0.0873 width:=640 height:=480 hfov:=1.5708
+                       update_rate:=10">
+    <link name="front_camera_link">
+      <visual>
+        <geometry>
+          <box size="0.03 0.08 0.03"/>
+        </geometry>
+        <material name="front_camera_black">
+          <color rgba="0.1 0.1 0.1 1"/>
+        </material>
+      </visual>
+      <inertial>
+        <mass value="0.05"/>
+        <inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/>
+      </inertial>
+    </link>
+    <joint name="front_camera_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="front_camera_link"/>
+      <origin xyz="${xyz}" rpy="0 ${pitch} 0"/>
+    </joint>
+    <link name="front_camera_optical_frame"/>
+    <joint name="front_camera_optical_joint" type="fixed">
+      <parent link="front_camera_link"/>
+      <child link="front_camera_optical_frame"/>
+      <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+    </joint>
+    <gazebo reference="front_camera_link">
+      <sensor name="front_camera" type="camera">
+        <always_on>1</always_on>
+        <update_rate>${update_rate}</update_rate>
+        <visualize>false</visualize>
+        <topic>front_camera/image</topic>
+        <gz_frame_id>front_camera_optical_frame</gz_frame_id>
+        <ignition_frame_id>front_camera_optical_frame</ignition_frame_id>
+        <camera name="front_camera">
+          <camera_info_topic>front_camera/camera_info</camera_info_topic>
+          <horizontal_fov>${hfov}</horizontal_fov>
+          <image>
+            <width>${width}</width>
+            <height>${height}</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip>
+            <near>0.1</near>
+            <far>80</far>
+          </clip>
+          <lens>
+            <intrinsics>
+              <fx>${width/2/tan(hfov/2)}</fx>
+              <fy>${width/2/tan(hfov/2)}</fy>
+              <cx>${width/2}</cx>
+              <cy>${height/2}</cy>
+              <s>0</s>
+            </intrinsics>
+          </lens>
+        </camera>
+      </sensor>
+    </gazebo>
+  </xacro:macro>
+
+</robot>

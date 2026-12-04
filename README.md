@@ -61,6 +61,7 @@ for CI or checks that must fail when the manifest and lockfile disagree.
 | `pixi run launch-gps-sim` | Build and launch MTi-680G GPS/IMU navigation with wheel odometry, lidar avoidance and a waypoint mission. |
 | `pixi run launch-igvc2027-gazebo` | Full Gazebo lap: starts on the east lane, follows the lanes (classic lane mask), drives the four no-man's-land GPS targets, then follows the lanes back. |
 | `pixi run launch-igvc2027-gazebo-gps-waypoint` | Gazebo P37 course, GPS mission only: starts at the no-man's-land entrance and drives the four GPS targets. |
+| `pixi run launch-igvc2027-selfdrive scenario:=<id> driver:=<none\|oracle\|agent>` | IGVC 2027 Self Drive tests (Q.1–Q.4, FI–FVII, full course) in Gazebo, scored by a referee; `driver:=agent` runs a camera-only VLA/VLM policy ([guide](warrior_simulation/warrior_selfdrive_eval/README.md)). |
 | `pixi run install-isaac` | Install the separate, pinned Isaac Sim environment on a Linux x86_64 GPU workstation. |
 | `pixi run configure-isaac` | Open NVIDIA's interactive EULA prompt once before launching Isaac through ROS. |
 | `pixi run launch-igvc2027-isaac` | Full Isaac Sim lap, same as `launch-igvc2027-gazebo`. |
@@ -106,6 +107,8 @@ and topic contracts are documented in the [localization guide](warrior_localizat
 
 The [IGVC 2027 course guide](warrior_simulation/igvc2027/README.md) includes
 simulator previews, geographic provenance, generated GPS targets and editing instructions.
+The [Self Drive course guide](warrior_simulation/igvc2027_selfdrive/README.md) covers the
+road network and per-test worlds for the Self Drive challenge.
 
 The test task reports the repository's existing lint/test debt instead of
 hiding it; the migration baseline is not yet a green test suite.
@@ -176,6 +179,7 @@ flowchart LR
 | [warrior_nav_core](warrior_navigation/warrior_nav_core/) | Nav2 params/launch, lane follower, lane mission, GPS waypoints | [README](warrior_navigation/warrior_nav_core/README.md) |
 | [warrior_perception](warrior_perception/) | Perception model harness, Lidar SDK, Omnivision, RGB-D white-lane segmentation (`warrior_lane_detection`) | [README](warrior_perception/README.md) |
 | [warrior_scripts](warrior_scripts/) | Pixi activation + dev helpers | [README](warrior_scripts/README.md) |
+| [warrior_selfdrive_eval](warrior_simulation/warrior_selfdrive_eval/) | IGVC 2027 Self Drive referee, reference driver and VLA/VLM policy runner | [README](warrior_simulation/warrior_selfdrive_eval/README.md) |
 | [warrior_simulation](warrior_simulation/) | Gazebo worlds + SDF models | [README](warrior_simulation/README.md) |
 
 ## Where things live

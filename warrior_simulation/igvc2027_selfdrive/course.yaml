@@ -1,0 +1,48 @@
+# IGVC 2027 Self Drive training course: a reconstruction, not the official layout.
+#
+# The official course (rules III.2, Figure 2 and Appendix C, Figure 25) is
+# drawn on Oakland University's parking lot P37 and announced about a week
+# before the event. This file puts a two-lane road network with the same
+# features on the open east rows of P37, next to the AutoNav reconstruction
+# in ../igvc2027. The site itself (aerial, terrain, curbs, trees, lamps) is
+# reused from ../igvc2027/scene.json.
+#
+# Road geometry is in a local frame (u, v), in metres:
+#   origin  = the south-row lamp post foot nearest the AutoNav course
+#   +u      = east along the parking rows, +v = north across them
+name: igvc2027_selfdrive
+source_scene: ../igvc2027/scene.json
+placement:
+  origin_enu: [102.3, 8.8]
+  # Bearing of the lamp-post rows measured from the 2025 aerial.
+  heading_deg: 2.0041946152024535
+road:
+  lane_width_m: 3.048          # 10 ft lanes, two lanes per road (rules III.3)
+  tape_width_m: 0.1016         # 4 in white/yellow tape
+  stop_bar_width_m: 0.1524     # 6 in perpendicular stop bar
+  center_dash_m: 1.5
+  center_gap_m: 1.5
+  # Inside curve radius = corner radius - lane width = 10.95 m, above the
+  # rules' 10 m minimum (Appendix B, VI).
+  loop_corner_radius_m: 14.0
+  intersection_fillet_m: 3.0
+  # Outer loop centreline rectangle and the two cross streets. The streets
+  # meet in one four-way intersection and four T intersections on the loop.
+  loop_u: [8.0, 128.0]
+  loop_v: [-5.5, 38.0]
+  cross_u: 66.0                # north-south street
+  cross_v: 15.5                # east-west street
+parking:
+  # Bays on the north side of the north road, i.e. on the right of
+  # westbound traffic. u values are the west edge of each bay.
+  spot_width_m: 2.6
+  spot_depth_m: 3.2
+  pull_in_u: 40.0
+  pull_out_u: 104.0
+  parallel_u: 86.0
+  parallel_length_m: 5.5
+  parallel_depth_m: 2.4
+props:
+  sign_center_height_m: 1.83   # bottom edge >= 5 ft (rules Table 4)
+  sign_size_m: 0.6096          # 24 in
+seed: 2027
