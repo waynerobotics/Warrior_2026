@@ -45,8 +45,14 @@ flowchart LR
 
 ## Lane detection
 
-`ros2 launch warrior_lane_detection lane_segmentation.launch.py` starts
-`multitask_node` + `lane_segmentation` (`mask_source:=neural`, default):
+`lane_segmentation.launch.py` has two lane-pixel sources:
+
+| `mask_source` | Used by | Needs |
+|---|---|---|
+| `classic` (default) | Gazebo and Isaac simulations | nothing extra (hand-tuned brightness / top-hat threshold) |
+| `neural` | real robot (`lane_detection.real.launch.py`, `igvc2027_lane_mission_real.launch.py`) | `neural_engine` (`pixi run build-perception`, CUDA + TensorRT); the launch stops with an error if it is not installed |
+
+With `mask_source:=neural` it starts `multitask_node` + `lane_segmentation`:
 
 ```
 camera/image_raw ─► multitask_node ─► /ai/seg_mask (1280x640, same stamp)
@@ -60,8 +66,7 @@ The engine's fixed sky / robot-body row crops are turned off in this launch
 because the ground test already handles them. Args: `engine_path:=`
 (default `share/neural_engine/models/resnet18.engine`, FP16, build it per Jetson:
 `trtexec --onnx=models/resnet18.onnx --saveEngine=models/resnet18.engine --fp16`), `image_topic:=`.
-`mask_source:=classic` falls back to the hand-tuned white test (no TensorRT);
-`igvc2027_lane_mission.launch.py` forwards `mask_source`.
+`igvc2027_lane_mission.launch.py` forwards `mask_source` (default `classic`).
 
 ## Build
 

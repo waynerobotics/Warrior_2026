@@ -83,7 +83,8 @@ def generate_launch_description():
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(share('warrior_lane_detection', 'launch', 'lane_segmentation.launch.py')),
             # Explicit: the parent's Nav2 params_file would otherwise leak in.
-            launch_arguments={'use_sim_time': 'true', 'params_file': share(
+            # Simulation uses the classic threshold mask; neural_engine is real-robot only.
+            launch_arguments={'use_sim_time': 'true', 'mask_source': 'classic', 'params_file': share(
                 'warrior_lane_detection', 'config', 'lane_segmentation.yaml')}.items())])
     localization = include('warrior_localization', 'gps_sim.launch.py', {
         'use_sim_time': 'true', 'use_wheel_odometry': LaunchConfiguration('use_wheel_odometry'),
