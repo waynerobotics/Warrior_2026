@@ -19,13 +19,18 @@ From the repository root:
 ```bash
 # Build ROS packages, spawn Warrior at the north entrance of no-man's-land,
 # start GPS + IMU + wheel-odometry fusion, and drive the four GPS targets.
+pixi run launch-igvc2027-gazebo-gps-waypoint
+
+# Full lap: start on the east lane, follow the lanes, drive the four GPS
+# targets, then follow the lanes back.
 pixi run launch-igvc2027-gazebo
 
 # One-time setup on a Linux x86_64 NVIDIA RTX workstation:
 pixi run install-isaac
 pixi run configure-isaac
 
-# Run the robot and GPS mission in the isolated Pixi Isaac environment.
+# The same two missions in the isolated Pixi Isaac environment.
+pixi run launch-igvc2027-isaac-gps-waypoint
 pixi run launch-igvc2027-isaac
 
 # Inspect the Isaac environment without starting the robot mission.

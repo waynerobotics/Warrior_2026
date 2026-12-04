@@ -24,7 +24,7 @@ worlds get launched.
 | --- | --- |
 | `competition.world` | Full IGVC course (barrels, track) — default for swerve_sim |
 | `igvc2027_no_mans_land.world` | Separate four-waypoint no-man's-land training approximation — default for `launch-gps-sim` |
-| `igvc2027_autonav.world` | Complete site-georeferenced AutoNav approximation with matching Isaac stage — `launch-igvc2027-gazebo`; [course guide](../igvc2027/README.md) |
+| `igvc2027_autonav.world` | Complete site-georeferenced AutoNav approximation with matching Isaac stage — `launch-igvc2027-gazebo` (full lap) / `launch-igvc2027-gazebo-gps-waypoint` (GPS targets only); [course guide](../igvc2027/README.md) |
 | `competition_no_barrels.world` | Competition layout minus obstacle barrels |
 | `fullTrack.world` | Long-form practice track |
 | `map1.world` | Practice map |

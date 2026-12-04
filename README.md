@@ -9,7 +9,7 @@ ROS 2 stack for Wayne Robotics' 2026 IGVC entry. The Pixi lock targets Linux
     <td width="50%"><img src="docs/images/igvc2027_rviz_nml.jpg" alt="RViz: Nav2 costmap and planned path through the no-man's-land drums"></td>
   </tr>
   <tr>
-    <td align="center"><sub>IGVC 2027 AutoNav course in Gazebo (<code>pixi run launch-igvc2027-gazebo</code>)</sub></td>
+    <td align="center"><sub>Full lap in Gazebo: lanes, then the no-man's-land GPS targets (<code>pixi run launch-igvc2027-gazebo</code>)</sub></td>
     <td align="center"><sub>RViz: Nav2 costmap and planned path through the no-man's-land drums</sub></td>
   </tr>
   <tr>
@@ -17,7 +17,7 @@ ROS 2 stack for Wayne Robotics' 2026 IGVC entry. The Pixi lock targets Linux
     <td width="50%"><img src="docs/images/igvc2027_isaac_lane_detection.jpg" alt="Lane detection on the Isaac RealSense camera, detected white line in green"></td>
   </tr>
   <tr>
-    <td align="center"><sub>Lane mission in Isaac Sim (<code>pixi run launch-igvc2027-isaac-lane-mission</code>)</sub></td>
+    <td align="center"><sub>Lane mission in Isaac Sim (<code>pixi run launch-igvc2027-isaac</code>)</sub></td>
     <td align="center"><sub>Lane detection on the simulated RealSense: detected white line in green</sub></td>
   </tr>
 </table>
@@ -59,10 +59,12 @@ for CI or checks that must fail when the manifest and lockfile disagree.
 | `pixi run launch-sim` | Build and launch the default swerve simulation for manual driving. |
 | `pixi run launch-nav-sim` | Build and launch the swerve simulation with mapless, odom-relative Nav2. |
 | `pixi run launch-gps-sim` | Build and launch MTi-680G GPS/IMU navigation with wheel odometry, lidar avoidance and a waypoint mission. |
-| `pixi run launch-igvc2027-gazebo` | Launch Warrior's GPS mission in the complete P37 AutoNav approximation. |
+| `pixi run launch-igvc2027-gazebo` | Full Gazebo lap: starts on the east lane, follows the lanes (classic lane mask), drives the four no-man's-land GPS targets, then follows the lanes back. |
+| `pixi run launch-igvc2027-gazebo-gps-waypoint` | Gazebo P37 course, GPS mission only: starts at the no-man's-land entrance and drives the four GPS targets. |
 | `pixi run install-isaac` | Install the separate, pinned Isaac Sim environment on a Linux x86_64 GPU workstation. |
 | `pixi run configure-isaac` | Open NVIDIA's interactive EULA prompt once before launching Isaac through ROS. |
-| `pixi run launch-igvc2027-isaac` | Spawn Warrior in Isaac Sim and drive the four GPS targets with simulated sensors. |
+| `pixi run launch-igvc2027-isaac` | Full Isaac Sim lap, same as `launch-igvc2027-gazebo`. |
+| `pixi run launch-igvc2027-isaac-gps-waypoint` | Isaac Sim, GPS mission only: starts at the no-man's-land entrance and drives the four GPS targets with simulated sensors. |
 | `pixi run inspect-igvc2027-isaac` | Inspect the matching Isaac course without starting a robot mission. |
 | `pixi run launch-real` | Build and launch real-robot Xbox teleoperation. |
 | `pixi run launch-gps-real` | Real robot: teleop + Unitree L2 lidar + Xsens MTi-680G + the GPS simulation's EKF pipeline; `navigation:=true` adds Nav2 ([guide](warrior_bringup/README.md#real-gps-navigation)). |

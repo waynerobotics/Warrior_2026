@@ -12,7 +12,7 @@ Isaac counterpart of igvc2027_lane_mission.launch.py (Gazebo). It composes:
 Only the four no-man's-land GPS targets are given, as at the competition.
 
 Usage:
-  pixi run launch-igvc2027-isaac-lane-mission
+  pixi run launch-igvc2027-isaac
 """
 
 from pathlib import Path
