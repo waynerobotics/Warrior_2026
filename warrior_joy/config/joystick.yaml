@@ -24,5 +24,8 @@ teleop_node:
     enable_button: 5          # RB (right bumper) — hold to drive (deadman)
     enable_turbo_button: 4    # LB (left bumper) — hold with RB for turbo
     publish_stamped_twist: true
+    # swerve_drive_controller drops TwistStamped whose frame_id is not its
+    # base_frame_id; teleop_twist_joy's default frame is 'teleop_twist_joy'.
+    frame: base_footprint
 
     require_enable_button: true

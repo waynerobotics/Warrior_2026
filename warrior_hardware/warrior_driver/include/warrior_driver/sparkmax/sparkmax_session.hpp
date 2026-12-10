@@ -93,6 +93,11 @@ private:
     std::mutex cmd_mutex_;
     float      target_position_rot_ = 0.0f;
     bool       enabled_             = false;
+    // Set once this session has sent a real setpoint. Until then the mode
+    // bitmask stays 0 so the controller does not follow any setpoint — a warm
+    // SPARK would otherwise drive back to a stale/zero target during discovery
+    // and calibration (the wheel gets pulled to its power-up position).
+    bool       sent_setpoint_       = false;  // only touched by tx_thread_
 
     std::atomic<bool> running_{false};
     std::thread       tx_thread_;

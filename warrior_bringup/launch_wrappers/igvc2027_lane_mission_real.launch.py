@@ -45,6 +45,8 @@ def generate_launch_description():
          'Fuse wheel velocities; false uses MTi-680G GNSS velocity and IMU instead'),
         ('launch_rviz', 'true', 'Launch the GPS navigation RViz view'),
         ('joy_dev', '0', 'Joystick device ID'),
+        ('launch_driver', 'true',
+         'Start warrior_driver; false when it runs separately (pixi run launch-driver)'),
     ]
     declared = [DeclareLaunchArgument(name, description=text) if default is None
                 else DeclareLaunchArgument(name, default_value=default, description=text)
@@ -59,6 +61,7 @@ def generate_launch_description():
             'use_wheel_odometry': LaunchConfiguration('use_wheel_odometry'),
             'launch_rviz': LaunchConfiguration('launch_rviz'),
             'joy_dev': LaunchConfiguration('joy_dev'),
+            'launch_driver': LaunchConfiguration('launch_driver'),
         }.items())
     lanes = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(bringup('launch', 'lane_detection.real.launch.py')),

@@ -1,15 +1,25 @@
 # ============================================================
 # Auto-generated steer calibration
-# Calibrated: 2026-11-29 21:34:27
-# DO NOT EDIT BY HAND — regenerated on every launch with auto-calibration.
+# Calibrated: 2026-12-09 17:55:11
+# DO NOT EDIT BY HAND — rewritten whenever a module recalibrates.
+# calib_session = SPARK MAX power session the reading belongs to; while it
+# matches, warrior_driver reuses calib_reading (raw encoder at calib_heading)
+# without recalibrating and recomputes encoder_pos_forward from it with the
+# current steer_sign / calib_heading_deg / gear. encoder_pos_forward is informational.
 # Load this AFTER warrior_driver.yaml to override encoder_pos_forward.
 # ============================================================
 warrior_driver:
   ros__parameters:
     modules:
       front:
-        encoder_pos_forward: 0.0000  # calibrated 2026-11-29 21:34:27
+        encoder_pos_forward: -21.5237  # calibrated 2026-12-09 17:55:11
+        calib_reading: -21.5237
+        calib_session: "317d3fc9-7e73-46b5-a05a-bbb539c0e5e0/206F334F4758/1-24"
       left:
-        encoder_pos_forward: 0.0000  # calibrated 2026-11-29 21:34:27
+        encoder_pos_forward: -45.7853  # calibrated 2026-12-09 17:55:11
+        calib_reading: -42.2853
+        calib_session: "317d3fc9-7e73-46b5-a05a-bbb539c0e5e0/205F33515557/1-22"
       right:
-        encoder_pos_forward: 0.0000  # calibrated 2026-11-29 21:34:27
+        encoder_pos_forward: -3.3810  # calibrated 2026-12-09 17:55:11
+        calib_reading: 0.1190
+        calib_session: "317d3fc9-7e73-46b5-a05a-bbb539c0e5e0/2057335D4656/1-20"

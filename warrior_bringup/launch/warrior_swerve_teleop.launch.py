@@ -11,16 +11,25 @@ Pipeline:
     →  warrior_system/SwerveTopicBridge   →  /warrior_swerve_command
     →  warrior_driver                     →  USB (drive Arduinos + SPARK MAX steering)
 
-This launch file OWNS warrior_driver — do not run it (or steer_calibration_node)
-separately, or two processes will fight over the USB ports.
+By default this launch file also starts warrior_driver (launch_driver:=true).
+To keep the driver running on its own and restart only the upper layers, run
+them separately — never both with the driver, or two processes will fight
+over the USB ports:
+
+  pixi run launch-driver     # terminal 1: warrior_driver only (calibrates once per SPARK power-up)
+  pixi run launch-teleop     # terminal 2: this file with launch_driver:=false launch_rviz:=true
 
 Prerequisites:
   * Robot powered (12 V on) and all USB connected (expect ~7 /dev/ttyACM*).
-  * Steering already calibrated (steer_offset_rad in warrior_driver.yaml).
+  * After a SPARK MAX power-up: wheels set to their calibration pose
+    (calib_heading_deg in warrior_driver.yaml: front 0, left +30, right -30 deg).
+    While the SPARKs stay powered, warrior_driver reuses the saved calibration
+    (calibrate:=true forces a new one).
   * Xbox controller paired BEFORE launch — joy_node blocks waiting for it.
 
 Usage:
-  ros2 launch warrior_bringup warrior_swerve_teleop.launch.py
+  ros2 launch warrior_bringup warrior_swerve_teleop.launch.py                       # with driver
+  ros2 launch warrior_bringup warrior_swerve_teleop.launch.py launch_driver:=false  # without
 
 Pad mapping lives in warrior_joy/config/joystick.yaml (teleop_node section):
 hold the enable (deadman) button to drive; left stick = forward/back + yaw,
@@ -30,6 +39,7 @@ swerve_drive_controller subscribes to /cmd_vel_stamped as a TwistStamped.
 
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, RegisterEventHandler
+from launch.conditions import IfCondition
 from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import Command, LaunchConfiguration, PathJoinSubstitution
@@ -59,6 +69,22 @@ def generate_launch_description():
         'joy_dev', default_value='0',
         description='Joystick device ID (usually 0)')
     joy_dev = LaunchConfiguration('joy_dev')
+
+    launch_driver_arg = DeclareLaunchArgument(
+        'launch_driver', default_value='true',
+        description='Start warrior_driver here; false when it runs separately '
+                    '(pixi run launch-driver)')
+
+    calibrate_arg = DeclareLaunchArgument(
+        'calibrate', default_value='false',
+        description='warrior_driver: recalibrate even if the SPARK MAXes stayed powered')
+
+    # Off by default: the GPS / lane bringups include this file and open
+    # their own RViz. pixi run launch-teleop turns it on (as main's
+    # swerve_drive.real.launch.py does).
+    launch_rviz_arg = DeclareLaunchArgument(
+        'launch_rviz', default_value='false',
+        description='Open RViz (warrior.real.rviz) once the swerve controller is active')
 
     # Real-robot description: loads the warrior_system/SwerveTopicBridge
     # ros2_control hardware (NOT the gazebo plugin).
@@ -108,10 +134,23 @@ def generate_launch_description():
         output='screen',
     )
 
-    # Hardware driver — owns the USB serial connections.
+    rviz = Node(
+        package='rviz2',
+        executable='rviz2',
+        output='screen',
+        arguments=['-d', PathJoinSubstitution(
+            [FindPackageShare('warrior_bringup'), 'rviz', 'warrior.real.rviz'])],
+        parameters=[{'robot_description': robot_description}],
+        condition=IfCondition(LaunchConfiguration('launch_rviz')),
+    )
+
+    # Hardware driver — owns the USB serial connections. Skipped with
+    # launch_driver:=false when warrior_driver is already running on its own.
     warrior_driver = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             PathJoinSubstitution([driver_pkg, 'launch', 'warrior_driver.launch.py'])),
+        launch_arguments={'calibrate': LaunchConfiguration('calibrate')}.items(),
+        condition=IfCondition(LaunchConfiguration('launch_driver')),
     )
 
     # --------------------------------------------------------------- joystick
@@ -139,6 +178,9 @@ def generate_launch_description():
 
     return LaunchDescription([
         joy_dev_arg,
+        launch_driver_arg,
+        calibrate_arg,
+        launch_rviz_arg,
         cmd_vel_topic_arg,
         publish_stamped_arg,
         controller_params_arg,
@@ -150,6 +192,13 @@ def generate_launch_description():
             event_handler=OnProcessExit(
                 target_action=joint_state_broadcaster_spawner,
                 on_exit=[swerve_drive_controller_spawner],
+            )
+        ),
+        # RViz after the controller is active, like main's swerve_drive.real.launch.py.
+        RegisterEventHandler(
+            event_handler=OnProcessExit(
+                target_action=swerve_drive_controller_spawner,
+                on_exit=[rviz],
             )
         ),
         warrior_driver,

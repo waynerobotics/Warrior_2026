@@ -3,7 +3,10 @@ from pathlib import Path
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument
+from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 
 
 def _is_writable_target(path):
@@ -69,9 +72,18 @@ def generate_launch_description():
     )
     if calib_load_path.exists():
         params.append(str(calib_load_path))
-    params.append({"calib.write_path": str(calib_write_path)})
+    params.append({
+        "calib.write_path": str(calib_write_path),
+        "calib.force": ParameterValue(LaunchConfiguration("calibrate"), value_type=bool),
+    })
 
     return LaunchDescription([
+        # The saved calibration is reused while the SPARK MAXes stay powered
+        # (same USB power session). calibrate:=true recalibrates anyway; put
+        # the wheels in the calibration pose first.
+        DeclareLaunchArgument(
+            "calibrate", default_value="false",
+            description="Recalibrate even if the SPARK MAX power session is unchanged"),
         Node(
             package="warrior_driver",
             executable="warrior_driver_node",

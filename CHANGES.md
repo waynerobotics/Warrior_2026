@@ -119,3 +119,24 @@ live in [CLAUDE.md](CLAUDE.md) → *USB auto-connect — known issues and rules*
   the driver's `CMakeLists.txt`: its test links the Pixi environment's
   prebuilt GTest instead of `ament_add_gtest`, whose `gtest_vendor` sources
   do not compile with conda GCC 15 (same fix as `warrior_costmap_plugins`).
+
+## 2026-12-07 — Driver start pulled every steer wheel back to its power-up position
+
+**Symptom.** `calibrate:=true` with the wheels hand-set to the calibration pose
+gave a garbage offset for one wheel (`stddev=18.7 rot` over the 100 samples);
+another always read exactly `0.0000`. Teleop steering was then misaligned.
+
+**Cause.** `SparkMaxSession::tx_loop()` in discovery mode (device_id not yet
+known) sent a position setpoint of `0.0` to every CAN ID 1..62 together with
+a broadcast follow bitmask (`0xFF`) and the enable frame. A warm SPARK MAX
+(powered since earlier) took that as a target and drove the wheel to encoder
+0 — its power-up position — while calibration was sampling. On a fresh
+power-up encoder 0 *is* the current position, which is why it went unnoticed.
+
+**Fix.** No setpoint is sent while discovering, and the mode bitmask stays
+`0x00` (controller not following) until the session sends its first real
+setpoint; after that the follow bit stays set as before so a released wheel
+holds its heading. Device discovery still works because the controller
+streams Status 0 once the SLCAN channel is open (rule 11). Calibration now
+discards and retries a sample window whose stddev exceeds 0.1 rot instead
+of only warning.

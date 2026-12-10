@@ -1,6 +1,8 @@
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <ctime>
+#include <filesystem>
 #include <fstream>
 #include <iomanip>
 
@@ -40,6 +42,37 @@ diagnostic_msgs::msg::KeyValue kv(const std::string & key, int value)
     return kv(key, std::to_string(value));
 }
 
+std::string read_first_line(const std::filesystem::path & path)
+{
+    std::ifstream f(path);
+    std::string line;
+    if (f) std::getline(f, line);
+    return line;
+}
+
+// Identity of the power session a SPARK MAX's encoder count belongs to:
+// "<boot_id>/<usb serial>/<bus>-<devnum>". A SPARK reset (power loss, replug)
+// re-enumerates its USB device and Linux hands out a new devnum; a Jetson
+// reboot changes boot_id. Returns "" when the port's USB device can't be read.
+std::string spark_power_session(const std::string & port)
+{
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    const fs::path tty = fs::canonical(port, ec);
+    if (ec) return "";
+    // /sys/class/tty/ttyACMn/device -> USB interface; its parent is the USB device.
+    const fs::path usb_if = fs::canonical(
+        fs::path("/sys/class/tty") / tty.filename() / "device", ec);
+    if (ec) return "";
+    const fs::path usb_dev = usb_if.parent_path();
+    const std::string boot_id = read_first_line("/proc/sys/kernel/random/boot_id");
+    const std::string busnum  = read_first_line(usb_dev / "busnum");
+    const std::string devnum  = read_first_line(usb_dev / "devnum");
+    const std::string serial  = read_first_line(usb_dev / "serial");
+    if (boot_id.empty() || busnum.empty() || devnum.empty()) return "";
+    return boot_id + "/" + serial + "/" + busnum + "-" + devnum;
+}
+
 }  // namespace
 
 // ════════════════════════════════════════════════════════════════════════
@@ -61,6 +94,9 @@ SwerveDriverNode::SwerveDriverNode() : rclcpp::Node("warrior_swerve_driver")
     calib_timeout_s_  = declare_parameter<double>("calib.timeout_s", 60.0);
     calib_samples_    = declare_parameter<int>("calib.samples", 100);
     calib_write_path_ = declare_parameter<std::string>("calib.write_path", "");
+    // false: reuse a saved encoder_pos_forward whose SPARK power session is
+    // unchanged (no wheel pose needed). true: always recalibrate from the pose.
+    calib_force_      = declare_parameter<bool>("calib.force", false);
 
     // Declared but unused — kept so existing YAML configs don't generate
     // "parameter not declared" warnings while folks migrate.
@@ -125,11 +161,12 @@ SwerveDriverNode::SwerveDriverNode() : rclcpp::Node("warrior_swerve_driver")
     RCLCPP_INFO(get_logger(),
         "warrior_swerve_driver up: %zu modules, sub=%s, pub=%s, rate=%.1f Hz, "
         "timeout=%.2fs, steer_stale=%.2fs, baud=%d, scan=%.1fs, diag=%.1f Hz | "
-        "calib: samples=%d, timeout=%.0fs, write_path='%s'",
+        "calib: samples=%d, timeout=%.0fs, force=%s, write_path='%s'",
         modules_.size(), command_topic_.c_str(), state_topic_.c_str(),
         update_rate_hz_, command_timeout_s_, steer_stale_after_s_, baud_rate_,
         discovery_period_s_, diagnostics_rate_hz_,
-        calib_samples_, calib_timeout_s_, calib_write_path_.c_str());
+        calib_samples_, calib_timeout_s_, calib_force_ ? "true" : "false",
+        calib_write_path_.c_str());
 }
 
 SwerveDriverNode::~SwerveDriverNode()
@@ -218,6 +255,38 @@ void SwerveDriverNode::auto_calibrate()
             continue;
         }
 
+        // ── 2b. Same SPARK power session as the saved calibration? ──
+        // The encoder count survives as long as the SPARK stays powered, so
+        // the saved offset is still valid and the wheel pose doesn't matter.
+        if (module.calib_buffer.empty()) {
+            const std::string session = spark_power_session(registry_->spark_port(cfg.spark_can_id));
+            const bool same_session = !session.empty() && session == cfg.calib_session;
+            const bool reuse = !calib_force_ && same_session && std::isfinite(cfg.calib_reading);
+            if (reuse) {
+                // Recompute from the raw reading with the current sign/heading/gear.
+                module.config.encoder_pos_forward = encoder_pos_forward_from_calib(cfg.calib_reading, cfg);
+                module.calib_recorded = true;
+                module.calib_reused = true;
+                RCLCPP_INFO(get_logger(),
+                    "[calib] '%s' same power session (%s) -> reusing reading %.4f rot at %.1f deg "
+                    "-> encoder_pos_forward = %.4f rot (now reading %.4f rot)",
+                    cfg.name.c_str(), session.c_str(), cfg.calib_reading,
+                    cfg.calib_heading_rad * 180.0 / M_PI, module.config.encoder_pos_forward,
+                    static_cast<double>(*pos_rot));
+                continue;
+            }
+            module.config.calib_session = session;
+            RCLCPP_WARN(get_logger(),
+                "[calib] '%s' %s -> calibrating: wheel must be at %.1f deg NOW",
+                cfg.name.c_str(),
+                calib_force_ ? "calib.force=true"
+                    : session.empty() ? "USB power session unreadable"
+                    : cfg.calib_session.empty() ? "no saved power session"
+                    : !same_session ? "new power session (SPARK reset / replug / reboot)"
+                    : "no saved calib_reading",
+                cfg.calib_heading_rad * 180.0 / M_PI);
+        }
+
         // ── 3. Accumulate sample ──
         module.calib_buffer.push_back(static_cast<double>(*pos_rot));
 
@@ -237,6 +306,18 @@ void SwerveDriverNode::auto_calibrate()
             var /= static_cast<double>(module.calib_buffer.size());
             const double stddev = std::sqrt(var);
 
+            // Wheel moved while sampling: the average is meaningless. Retry.
+            if (stddev > 0.1) {
+                RCLCPP_WARN(get_logger(),
+                    "[calib] '%s' wheel moved during calibration (stddev %.4f rot, %.4f..%.4f) "
+                    "— discarding samples and retrying; keep the wheel still",
+                    cfg.name.c_str(), stddev,
+                    *std::min_element(module.calib_buffer.begin(), module.calib_buffer.end()),
+                    *std::max_element(module.calib_buffer.begin(), module.calib_buffer.end()));
+                module.calib_buffer.clear();
+                continue;
+            }
+
             // ── DEBUG: dump the full buffer for this module ──
             {
                 std::ofstream dbg("/tmp/calib_debug.txt", std::ios::app);
@@ -249,18 +330,17 @@ void SwerveDriverNode::auto_calibrate()
                 }
             }
 
-            module.config.encoder_pos_forward = avg;
+            // The wheel was held at calib_heading, not necessarily forward.
+            module.config.calib_reading = avg;
+            module.config.encoder_pos_forward = encoder_pos_forward_from_calib(avg, cfg);
             module.calib_recorded = true;
 
             RCLCPP_INFO(get_logger(),
-                "[calib] '%s' DONE: encoder_pos_forward = %.4f rot (avg over %d, stddev=%.4f)",
-                cfg.name.c_str(), avg, calib_samples_, stddev);
+                "[calib] '%s' DONE: reading %.4f rot at %.1f deg -> encoder_pos_forward = %.4f rot "
+                "(avg over %d, stddev=%.4f)",
+                cfg.name.c_str(), avg, cfg.calib_heading_rad * 180.0 / M_PI,
+                module.config.encoder_pos_forward, calib_samples_, stddev);
 
-            if (stddev > 0.1) {
-                RCLCPP_WARN(get_logger(),
-                    "[calib] '%s' high stddev (%.4f) — wheel may have moved during calibration!",
-                    cfg.name.c_str(), stddev);
-            }
         }
     }
 
@@ -271,7 +351,13 @@ void SwerveDriverNode::auto_calibrate()
             RCLCPP_INFO(get_logger(), "[calib]   %-6s encoder_pos_forward = %.4f rot",
                 module.config.name.c_str(), module.config.encoder_pos_forward);
         }
-        write_calibration_yaml();
+        const bool any_new = std::any_of(modules_.begin(), modules_.end(),
+            [](const SwerveModule & m) { return !m.calib_reused; });
+        if (any_new) {
+            write_calibration_yaml();
+        } else {
+            RCLCPP_INFO(get_logger(), "[calib] all modules reused the saved calibration; file unchanged");
+        }
         RCLCPP_INFO(get_logger(), "[calib] ===== Entering normal operation =====");
     }
 }
@@ -309,7 +395,11 @@ void SwerveDriverNode::write_calibration_yaml()
     f << "# ============================================================\n";
     f << "# Auto-generated steer calibration\n";
     f << "# Calibrated: " << timestamp << "\n";
-    f << "# DO NOT EDIT BY HAND — regenerated on every launch with auto-calibration.\n";
+    f << "# DO NOT EDIT BY HAND — rewritten whenever a module recalibrates.\n";
+    f << "# calib_session = SPARK MAX power session the reading belongs to; while it\n";
+    f << "# matches, warrior_driver reuses calib_reading (raw encoder at calib_heading)\n";
+    f << "# without recalibrating and recomputes encoder_pos_forward from it with the\n";
+    f << "# current steer_sign / calib_heading_deg / gear. encoder_pos_forward is informational.\n";
     f << "# Load this AFTER warrior_driver.yaml to override encoder_pos_forward.\n";
     f << "# ============================================================\n";
     f << "warrior_driver:\n";
@@ -319,7 +409,11 @@ void SwerveDriverNode::write_calibration_yaml()
         f << "      " << module.config.name << ":\n";
         f << "        encoder_pos_forward: "
           << std::fixed << std::setprecision(4) << module.config.encoder_pos_forward
-          << "  # calibrated " << timestamp << "\n";
+          << (module.calib_reused ? "  # reused, same power session" : "  # calibrated ")
+          << (module.calib_reused ? "" : timestamp) << "\n";
+        f << "        calib_reading: " << std::fixed << std::setprecision(4)
+          << module.config.calib_reading << "\n";
+        f << "        calib_session: \"" << module.config.calib_session << "\"\n";
     }
     f.close();
 
@@ -360,11 +454,16 @@ void SwerveDriverNode::load_modules()
         cfg.steer_device_name               = declare_parameter<std::string>("modules." + name + ".steer_device_name", "");
         cfg.spark_can_id                    = declare_parameter<int>(        "modules." + name + ".spark_can_id", 0);
         cfg.steer_motor_rot_per_module_rot  = declare_parameter<double>(     "modules." + name + ".steer_motor_rot_per_module_rot", 1.0);
-        cfg.steer_offset_rad                = declare_parameter<double>(     "modules." + name + ".steer_offset_rad", 0.0);
+        cfg.calib_heading_rad               = declare_parameter<double>(     "modules." + name + ".calib_heading_deg", 0.0) * M_PI / 180.0;
         cfg.encoder_pos_forward             = declare_parameter<double>(     "modules." + name + ".encoder_pos_forward", 0.0);
+        cfg.calib_session                   = declare_parameter<std::string>("modules." + name + ".calib_session", "");
+        cfg.calib_reading                   = declare_parameter<double>(     "modules." + name + ".calib_reading",
+                                                                           std::numeric_limits<double>::quiet_NaN());
         cfg.steer_sign                      = declare_parameter<double>(     "modules." + name + ".steer_sign", 1.0);
         cfg.drive_sign                      = declare_parameter<double>(     "modules." + name + ".drive_sign", 1.0);
         cfg.max_drive_rad_s                 = declare_parameter<double>(     "modules." + name + ".max_drive_rad_s", 1.0);
+        cfg.steer_smoothing_tau_s           = std::max(0.0, declare_parameter<double>("modules." + name + ".steer_smoothing_tau_s", 0.0));
+        cfg.max_steer_rate_rad_s            = std::max(0.0, declare_parameter<double>("modules." + name + ".max_steer_rate_rad_s", 0.0));
 
         module_index_[name] = modules_.size();
         SwerveModule m;
@@ -374,11 +473,13 @@ void SwerveDriverNode::load_modules()
         modules_.push_back(std::move(m));
 
         RCLCPP_INFO(get_logger(),
-            "module '%s': drive=%s, steer=%s (CAN %d), gear=%.3f, offset=%.3f rad, "
-            "encoder_pos_forward=%.4f rot, signs=(s%+.0f,d%+.0f), max_drive=%.2f rad/s",
+            "module '%s': drive=%s, steer=%s (CAN %d), gear=%.3f, calib_heading=%.1f deg, "
+            "encoder_pos_forward=%.4f rot, signs=(s%+.0f,d%+.0f), max_drive=%.2f rad/s, "
+            "steer smoothing tau=%.2f s / max rate=%.2f rad/s (0 = off)",
             cfg.name.c_str(), cfg.drive_device_name.c_str(), cfg.steer_device_name.c_str(),
-            cfg.spark_can_id, cfg.steer_motor_rot_per_module_rot, cfg.steer_offset_rad,
-            cfg.encoder_pos_forward, cfg.steer_sign, cfg.drive_sign, cfg.max_drive_rad_s);
+            cfg.spark_can_id, cfg.steer_motor_rot_per_module_rot, cfg.calib_heading_rad * 180.0 / M_PI,
+            cfg.encoder_pos_forward, cfg.steer_sign, cfg.drive_sign, cfg.max_drive_rad_s,
+            cfg.steer_smoothing_tau_s, cfg.max_steer_rate_rad_s);
     }
 }
 
@@ -472,7 +573,10 @@ void SwerveDriverNode::update()
         // Read current encoder position as the reference for nearest-path snapping.
         const auto cur = registry_->spark_position_rot(cfg.spark_can_id);
         const double cur_pos = cur.has_value() ? static_cast<double>(*cur) : cfg.encoder_pos_forward;
-        const double encoder_position = steer_rad_to_encoder_pos(steer_cmd, cfg, cur_pos);
+        // Snap against the setpoint we are already slewing along (if any), so
+        // the chosen equivalent turn stays stable while the wheel lags behind.
+        const double snap_ref = state.steer_sp_valid ? state.steer_sp_rot : cur_pos;
+        const double encoder_target = steer_rad_to_encoder_pos(steer_cmd, cfg, snap_ref);
         const int     drive_percent   = drive_rad_s_to_percent(drive_cmd, cfg);
 
         // ── Drive path (Arduino) ──
@@ -520,9 +624,18 @@ void SwerveDriverNode::update()
         bool steer_connected_now = false;
         if (!spark_connected) {
             steer_status = "scanning";
+            state.steer_sp_valid = false;
         } else if (state.have_command && !timed_out) {
+            // Smooth the setpoint (steer_smoothing_tau_s / max_steer_rate_rad_s)
+            // instead of handing the SPARK MAX PID the full jump at once.
+            if (!state.steer_sp_valid) {
+                state.steer_sp_rot   = cur.has_value() ? cur_pos : encoder_target;
+                state.steer_sp_valid = true;
+            }
+            state.steer_sp_rot = smooth_steer_setpoint(
+                state.steer_sp_rot, encoder_target, 1.0 / update_rate_hz_, cfg);
             const bool ok = registry_->send_steer_position(
-                cfg.spark_can_id, static_cast<float>(encoder_position));
+                cfg.spark_can_id, static_cast<float>(state.steer_sp_rot));
             steer_connected_now = ok && steer_pos_fresh;
             if (!ok) {
                 steer_status = "write_failed";
@@ -535,6 +648,7 @@ void SwerveDriverNode::update()
             // No command (or it timed out): stop driving setpoints but keep the
             // session heartbeat going so status frames keep flowing.
             registry_->release_steer(cfg.spark_can_id);
+            state.steer_sp_valid = false;   // resume from wherever the wheel is
             steer_status = steer_pos_fresh ? "idle" : "no_feedback";
             steer_connected_now = steer_pos_fresh;
         }

@@ -210,17 +210,10 @@ bool SparkMaxSession::write_all_fd(const std::string & s)
 void SparkMaxSession::tx_loop()
 {
     using namespace sparkmax;
-    constexpr uint8_t BROADCAST_BITMASK = 0xFF;  // all 8 device_ids
-    constexpr int MAX_CAN_ID = 62;
 
+    sent_setpoint_ = false;
     while (running_.load()) {
         const int dev = device_id_.load();
-        const uint8_t mask =
-            (dev >= 0) ? static_cast<uint8_t>(1u << (dev & 0x07))
-                       : BROADCAST_BITMASK;
-
-        std::string burst = make_mode_frame(mask);
-        burst += ENABLE_FRAME;
 
         // Snapshot command state under the mutex.
         bool enabled;
@@ -230,25 +223,29 @@ void SparkMaxSession::tx_loop()
             enabled = enabled_;
             target  = target_position_rot_;
         }
-        if (dev < 0) {
-            // Discovery mode: send the current setpoint to every possible CAN
-            // ID so at least one controller can respond and reveal its ID.
-            const auto payload = encode_position_payload(target);
-            for (int candidate = 1; candidate <= MAX_CAN_ID; ++candidate) {
-                const uint32_t arb = encode_arbitration_id(
-                    API_CLASS_SETPOINT,
-                    API_INDEX_SETPOINT_POSITION,
-                    static_cast<uint32_t>(candidate));
-                burst += to_slcan_frame(arb, payload.data(), payload.size());
-            }
-        } else if (enabled) {
+
+        // Discovery (dev < 0) needs no setpoint: the controller streams
+        // Status 0 once the channel is open and rx learns its device_id from
+        // that. Never send a setpoint or a follow bit before the first real
+        // command — a warm SPARK would drive the wheel to that (zero/stale)
+        // target, e.g. away from the calibration pose while calibrating.
+        std::string setpoint;
+        if (dev >= 0 && enabled) {
             const uint32_t arb = encode_arbitration_id(
                 API_CLASS_SETPOINT,
                 API_INDEX_SETPOINT_POSITION,
                 static_cast<uint32_t>(dev));
             const auto payload = encode_position_payload(target);
-            burst = to_slcan_frame(arb, payload.data(), payload.size()) + burst;
+            setpoint = to_slcan_frame(arb, payload.data(), payload.size());
+            sent_setpoint_ = true;
         }
+        // After the first real setpoint keep the follow bit set (also while
+        // released) so the wheel holds its last commanded heading, as before.
+        const uint8_t mask = (dev >= 0 && sent_setpoint_)
+            ? static_cast<uint8_t>(1u << (dev & 0x07)) : 0x00;
+
+        std::string burst = setpoint + make_mode_frame(mask);
+        burst += ENABLE_FRAME;
 
         // Once we know the device_id, keep asking the controller to broadcast
         // Status 2-6 until position actually arrives, then stop (it's a

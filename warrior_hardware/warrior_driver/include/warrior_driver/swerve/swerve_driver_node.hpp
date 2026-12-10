@@ -36,6 +36,10 @@ struct SwerveModuleState
     rclcpp::Time last_steer_vel_time;        // last time fresh steer velocity was received (zero = never)
 
     rclcpp::Time last_update_time;           // last time update() processed this module (for dt)
+
+    // ── Smoothed steer setpoint actually sent to the SPARK MAX ──
+    double steer_sp_rot   = 0.0;             // motor rotations
+    bool   steer_sp_valid = false;           // false -> restart from the measured position
 };
 
 // ════════════════════════════════════════════════════════════════════════
@@ -50,6 +54,7 @@ struct SwerveModule
     // ── Auto-calibration progress (used only during the startup phase) ──
     std::vector<double> calib_buffer;        // raw encoder readings collected for averaging (motor rotations)
     bool calib_recorded = false;             // true once this module's averaged forward offset is computed
+    bool calib_reused   = false;             // true if the saved offset was kept (same SPARK power session)
 };
 
 // ════════════════════════════════════════════════════════════════════════
@@ -154,6 +159,7 @@ private:
     double calib_timeout_s_ = 60.0;          // hard deadline for all modules to connect; FATAL+shutdown on miss
     int    calib_samples_   = 100;           // number of encoder samples averaged per module
     std::string calib_write_path_;           // output path for steer_calibration.yaml ("" = don't write)
+    bool   calib_force_     = false;         // recalibrate even when the saved power session matches
     rclcpp::Time calib_start_time_;          // when calibration started (for the timeout check)
 };
 

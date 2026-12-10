@@ -75,6 +75,7 @@ def _setup(context):
     mux = flag('use_twist_mux')
     robot = include('warrior_bringup', 'warrior_swerve_teleop.launch.py', {
         'joy_dev': LaunchConfiguration('joy_dev'),
+        'launch_driver': LaunchConfiguration('launch_driver'),
         'controller_params_file': controllers,
         **({'cmd_vel_topic': '/cmd_vel_joy', 'publish_stamped': 'false'} if mux else {}),
     })
@@ -218,6 +219,8 @@ def generate_launch_description():
          'With navigation:=true, start the YAML GPS mission after Nav2 activates'),
         ('launch_rviz', 'true', 'Launch the GPS navigation RViz view'),
         ('joy_dev', '0', 'Joystick device ID'),
+        ('launch_driver', 'true',
+         'Start warrior_driver; false when it runs separately (pixi run launch-driver)'),
         ('use_twist_mux', 'true',
          'Arbitrate pad and Nav2 with twist_mux (pad wins); false = both publish directly'),
         ('twist_mux_params_file', share('warrior_bringup', 'config', 'twist_mux_real.yaml'),

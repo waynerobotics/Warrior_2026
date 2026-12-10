@@ -72,6 +72,7 @@ def launch_setup(context, *args, **kwargs):
         parameters=[
             {
             "publish_stamped_twist": True,
+            "frame": "base_footprint",  # swerve_drive_controller rejects any other frame_id
             "use_sim_time": use_sim_time,
             "axis_linear.x": 1,
             "axis_linear.y": 0,
@@ -98,7 +99,7 @@ def launch_setup(context, *args, **kwargs):
 def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument("namespace", default_value="warrior"),
-        DeclareLaunchArgument("use_sim_time", default_value="true"),
+        DeclareLaunchArgument("use_sim_time", default_value="false"),  # real robot: no /clock publisher
         DeclareLaunchArgument("controller_type", default_value="swerve_drive_controller"),
         DeclareLaunchArgument("world_name", default_value="competition.world"),
         

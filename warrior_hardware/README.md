@@ -114,33 +114,39 @@ Then, inside that shell:
 # Driver alone (owns USB connections; auto-calibrates steer on startup):
 ros2 launch warrior_driver warrior_driver.launch.py
 
-# Full real-robot stack — driver + controller_manager + bridge in 2 terminals:
-ros2 launch warrior_control swerve_drive.real.launch.py
-ros2 launch warrior_driver warrior_driver.launch.py
+# Xbox teleop with the driver separate from the upper layers (2 terminals):
+pixi run launch-driver   # = ros2 launch warrior_driver warrior_driver.launch.py
+pixi run launch-teleop   # = warrior.real.launch.py (same as main; no driver)
 
 # One-shot Xbox teleop (controller + bridge + driver + joystick):
-ros2 launch warrior_bringup warrior_swerve_teleop.launch.py
+pixi run launch-real
 ```
 
 > The one-shot teleop launch **owns** `warrior_driver` — don't also start the
 > driver separately. See
 > [warrior_bringup/README.md](../warrior_bringup/README.md).
 
-## Steer calibration (automatic on startup)
+## Steer calibration (once per SPARK MAX power-up)
 
-There is **no** separate calibration node — `warrior_driver_node` self-calibrates
-each launch. On startup it gates normal operation until every module's forward
-encoder offset is recorded
+There is **no** separate calibration node — `warrior_driver_node` calibrates
+itself on startup when needed. It gates normal operation until every module's
+forward encoder offset is known
 ([swerve_driver_node.cpp](warrior_driver/src/swerve/swerve_driver_node.cpp) →
 `auto_calibrate()`).
 
 Per module, the node:
 
 1. Waits for the SPARK MAX (`spark_can_id`) to connect and stream fresh Status 2.
-2. Averages `calib.samples` raw encoder readings (default 100).
-3. Stores the mean as `encoder_pos_forward` (warns if stddev > 0.1 rot — wheel moved).
+2. **Reuses the saved offset** if the SPARK's power session matches the saved
+   `calib_session` (see below) and `calib.force` is false — no wheel pose
+   needed, done. Otherwise it calibrates:
+3. Averages `calib.samples` raw encoder readings (default 100; warns if stddev
+   > 0.1 rot — wheel moved).
+4. Subtracts the module's calibration pose `calib_heading_deg` and stores the
+   result as `encoder_pos_forward`, the reading the wheel would have pointing
+   straight forward.
 
-When all modules are recorded it writes
+When all modules are recorded it writes (unless every module was reused)
 [steer_calibration.yaml](warrior_driver/config/steer_calibration.yaml) (path =
 `calib.write_path`) and enters normal operation. If a module never connects
 within `calib.timeout_s` (default 60 s) it logs FATAL and shuts down.
@@ -150,28 +156,78 @@ within `calib.timeout_s` (default 60 s) it logs FATAL and shuts down.
 | `calib.samples` | 100 | Encoder readings averaged per module |
 | `calib.timeout_s` | 60 | Hard deadline for all modules to connect |
 | `calib.write_path` | (set by launch) | Where the calibration YAML is written |
+| `calib.force` | false | Recalibrate even if the power session matches (launch arg `calibrate:=true`) |
+
+### Why once per power-up is enough
+
+The SPARK MAX encoder count zeroes only when the controller resets; while it
+stays powered (12 V, or just USB — USB alone keeps the logic alive) it keeps
+counting, even with the driver stopped and the wheels turned by hand. So the
+offset stays valid across driver restarts.
+
+A SPARK reset always drops and re-enumerates its USB device, and Linux then
+assigns a new `devnum`. The driver therefore stores, per module,
+`calib_session = "<boot_id>/<usb serial>/<bus>-<devnum>"` and the raw
+reading `calib_reading` taken at the calibration pose. On reuse,
+`encoder_pos_forward` is recomputed from `calib_reading` with the *current*
+`steer_sign` / `calib_heading_deg` / gear, so editing those in
+`warrior_driver.yaml` takes effect without recalibrating. On startup a different session (SPARK power cycle,
+USB replug, Jetson reboot) or an unreadable one triggers a recalibration of
+that module; the log says which (`same power session -> reusing` vs.
+`... -> calibrating: wheel must be at X deg NOW`). Zeroing the position from
+REV Hardware Client does not change the session — use `calibrate:=true` then.
 
 ### Calibration procedure
 
-1. Power OFF the robot.
-2. Physically point ALL wheels STRAIGHT FORWARD (robot +X).
-3. Power ON. Launch `warrior_driver` — it calibrates automatically and writes
-   `steer_calibration.yaml`, then keeps running.
+Each wheel is set to its **calibration pose** `modules.<name>.calib_heading_deg`
+(robot frame, CCW positive) instead of straight forward. The defaults square
+every wheel to its own module, which is easier to eyeball on the 120° chassis:
+
+```
+            ↑            front:   0°  (straight forward)
+          [ F ]
+         /     \
+     ↖ [L]-----[R] ↗     left:  +30°  (forward-left)
+                         right: -30°  (forward-right)
+```
+
+1. After powering up the SPARK MAXes (or whenever unsure), physically set each
+   wheel to its calibration pose before launching. Keep the wheels still
+   during calibration.
+2. `pixi run launch-driver` (or `pixi run launch-real`). It calibrates,
+   writes `steer_calibration.yaml`, then keeps running. Later restarts in the
+   same power-up reuse it whatever the wheel angle. To force a new
+   calibration: `pixi run launch-driver calibrate:=true`.
+3. Check: with no motion command, a zero command should point **all three**
+   wheels straight forward.
 
 `steer_calibration.yaml` is auto-loaded after `warrior_driver.yaml` on the next
 launch (overriding `encoder_pos_forward`) — **do not hand-edit it**.
 
 ### How the offset is used
 
-The driver decodes steering position from raw motor rotations $\theta_{motor}$ as:
+The driver converts an algorithm steer angle $\theta$ (robot frame, rad) to an
+encoder target in motor rotations as
 
-$$\theta_{steer} = \frac{(\theta_{motor} + e_{fwd}) / G \cdot 2\pi - \delta}{s}$$
+$$\theta_{motor} = s \cdot \theta \cdot \frac{G}{2\pi} + e_{fwd}$$
 
-where $G$ = `steer_motor_rot_per_module_rot` (gear ratio), $e_{fwd}$ =
-auto-calibrated `encoder_pos_forward`, $\delta$ = `steer_offset_rad`, $s$ =
-`steer_sign`. Calibration measures $e_{fwd}$ so the wheel reads 0 when pointing
-forward; the remaining per-module trims live in
-[warrior_driver.yaml](warrior_driver/config/warrior_driver.yaml).
+(then snapped to the equivalent turn nearest the current reading), and at
+calibration
+
+$$e_{fwd} = \bar\theta_{motor} - s \cdot h \cdot \frac{G}{2\pi}$$
+
+where $G$ = `steer_motor_rot_per_module_rot`, $s$ = `steer_sign`, $h$ =
+`calib_heading_deg` in radians and $\bar\theta_{motor}$ the averaged reading.
+See [unit_conversions.hpp](warrior_driver/include/warrior_driver/swerve/unit_conversions.hpp).
+
+**Steer smoothing.** The target is not sent as-is: each 50 Hz tick the
+setpoint moves toward it through a first-order low-pass with time constant
+`steer_smoothing_tau_s` (default 0.2 s, roughly what gz_ros2_control does to
+position commands in simulation), optionally capped at
+`max_steer_rate_rad_s`. Without it the SPARK MAX position PID slams into
+every new target at near full output. Set either to 0 to disable; raise tau
+for gentler turns. The setpoint restarts from the measured position whenever
+commands stop or the SPARK reconnects.
 
 ## SPARK MAX troubleshooting
 

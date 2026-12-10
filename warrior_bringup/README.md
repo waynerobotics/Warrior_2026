@@ -26,7 +26,7 @@ automatically.
 | 2027 AutoNav full lap, Isaac | `pixi run launch-igvc2027-isaac` |
 | 2027 AutoNav GPS mission only, Isaac | `pixi run launch-igvc2027-isaac-gps-waypoint` |
 | Real swerve teleop | `pixi run launch-real` |
-| **Drive real swerve (Xbox)** | `ros2 launch warrior_bringup warrior_swerve_teleop.launch.py` |
+| **Drive real swerve (Xbox)** | `pixi run launch-driver`, then `pixi run launch-teleop` (or one-shot `pixi run launch-real`) |
 | Swerve sim | `ros2 launch warrior_bringup swerve_sim.launch.py` |
 | Swerve sim + Nav2 | `ros2 launch warrior_bringup swerve_nav_sim.launch.py` |
 | Real Warrior (ros2_control only) | `ros2 launch warrior_control swerve_drive.real.launch.py` |
@@ -211,7 +211,7 @@ All `*_sim` / `*_real` wrappers just pre-set `robot_type` on `main.launch.py`.
 
 | File | Starts | Sim/Real |
 |---|---|---|
-| [warrior_swerve_teleop.launch.py](launch/warrior_swerve_teleop.launch.py) | **one-shot real teleop** — RSP, `ros2_control_node` (SwerveTopicBridge HW), joint_state_broadcaster → swerve_drive_controller, `warrior_driver`, joy + teleop_twist_joy | real |
+| [warrior_swerve_teleop.launch.py](launch/warrior_swerve_teleop.launch.py) | **one-shot real teleop** — RSP, `ros2_control_node` (SwerveTopicBridge HW), joint_state_broadcaster → swerve_drive_controller, `warrior_driver` (skip with `launch_driver:=false`), joy + teleop_twist_joy | real |
 | [main.launch.py](launch/main.launch.py) | dispatcher — branches on `robot_type` (see matrix) | both |
 | [swerve_sim.launch.py](launch/swerve_sim.launch.py) | `main` w/ `robot_type:=swerve_sim` | sim |
 | [swerve_nav_sim.launch.py](launch_wrappers/swerve_nav_sim.launch.py) | Swerve simulation + Twist stamper + odom-relative Nav2 + Nav2 RViz | sim |

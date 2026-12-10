@@ -7,6 +7,44 @@
 
 namespace warrior::driver {
 
+// ── Steer setpoint smoothing (one update tick of dt seconds) ──
+//
+// Moves the setpoint actually sent to the SPARK MAX from current_sp toward
+// target (both motor rotations): first-order low-pass with time constant
+// cfg.steer_smoothing_tau_s, then the step is capped at
+// cfg.max_steer_rate_rad_s (module rad/s). Mirrors simulation, where
+// gz_ros2_control turns a position command into velocity ~ error / 0.2 s.
+inline double smooth_steer_setpoint(double current_sp, double target, double dt,
+                                    const SwerveModuleConfig & cfg)
+{
+    if (dt <= 0.0) {
+        return current_sp;
+    }
+    double step = target - current_sp;
+    if (cfg.steer_smoothing_tau_s > 0.0) {
+        step *= 1.0 - std::exp(-dt / cfg.steer_smoothing_tau_s);
+    }
+    if (cfg.max_steer_rate_rad_s > 0.0) {
+        const double max_step = cfg.max_steer_rate_rad_s * dt *
+                                std::fabs(cfg.steer_motor_rot_per_module_rot) / (2.0 * M_PI);
+        step = std::clamp(step, -max_step, max_step);
+    }
+    return current_sp + step;
+}
+
+// ── Calibration reading -> encoder_pos_forward ──
+//
+// During auto-calibration the wheel is held at cfg.calib_heading_rad, not
+// necessarily straight forward (e.g. each module squared to its own chassis
+// edge). Remove that heading so encoder_pos_forward is the reading the wheel
+// WOULD have at algorithm angle 0. This is the inverse of
+// steer_rad_to_encoder_pos() without the nearest-turn snap.
+inline double encoder_pos_forward_from_calib(double calib_reading, const SwerveModuleConfig & cfg)
+{
+    return calib_reading -
+           cfg.steer_sign * cfg.calib_heading_rad * cfg.steer_motor_rot_per_module_rot / (2.0 * M_PI);
+}
+
 // ── Steer command from algorithm (algorithm coordinates, radians)
 //    -> SPARK MAX absolute encoder target (hardware coordinates, motor rotations) ──
 //
@@ -86,7 +124,9 @@ inline double encoder_pos_to_steer_rad(double encoder_pos, const SwerveModuleCon
 
     // Remove the steer sign to return to algorithm coordinates.
     // (sign is +1 or -1, so multiply and divide are equivalent.)
-    return corrected_rad * sign;
+    // The encoder is cumulative, so after full module turns the raw angle is
+    // e.g. -13.14 rad; report the physical heading wrapped to [-π, π].
+    return std::remainder(corrected_rad * sign, 2.0 * M_PI);
 }
 
 // ── SPARK MAX motor RPM -> module steer velocity in rad/s ──

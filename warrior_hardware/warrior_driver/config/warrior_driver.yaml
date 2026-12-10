@@ -18,14 +18,19 @@ warrior_driver:
         steer_device_name: "04_spark"
         spark_can_id: 4
         steer_motor_rot_per_module_rot: 42.0
-        steer_offset_rad: -1.57  # calibrated 2026-05-30 (motor_rot=0.0; was -2.9). Front module was mounted with the motor rotated
-                                    # ~90° CCW from the "standard" orientation of the other two, so its offset is near -π/2.
-        # steer_offset_rad: 3.408735  # 0.267142 + π. Front module was calibrated 180° off (wheel pointed
-                                    # backward when "forward"); the +π makes command-0 point truly forward.
-        encoder_pos_forward: 37.7646  # calibrated 2026-05-30 (motor_rot=0.0; was -2.9). This is added to the steer motor's encoder reading before applying the steer_offset_rad, so it can be used to "rotate" the encoder's zero point without changing the sign of the offset.                    
-        steer_sign: -1.0    # flipped from -1.0: front steer encoder rotates opposite the other modules,
-                           # so its turn direction was reversed; this makes it steer the same way as L/R.
+        # Heading (deg, robot frame, CCW +) each wheel is set to BEFORE launch for
+        # auto-calibration. Front points forward; left/right are squared to their
+        # own module (120 deg layout), i.e. +/-30 deg. Replaces the unused steer_offset_rad.
+        calib_heading_deg: 0.0     # wheel straight forward
+        encoder_pos_forward: 37.7646  # calibrated 2026-05-30 (motor_rot=0.0; was -2.9)
+        # steer_sign: pick it so that turning the wheel CCW (seen from above) makes the
+        # reported steer_position_rad INCREASE. Checked on the robot 2026-12-09 with
+        # front -1 / left +1 / right -1: front and right increased, left decreased,
+        # so left was flipped to -1. All three are -1 now.
+        steer_sign: -1.0
         drive_sign:  1.0   # flipped from -1.0 per bring-up test: front drive needed reversing again.
+        steer_smoothing_tau_s: 0.2  # s, first-order steer setpoint smoothing (0.2 ~ simulation); 0 = off, larger = gentler
+        max_steer_rate_rad_s: 3.0   # module rad/s cap on top of the smoothing (3.0 ~ 170 deg/s); 0 = no cap
         max_drive_rad_s: 20.0   # wheel rad/s mapped to 100% duty. ~= vx_limit 1.0 m/s / 0.1015 m wheel.
                                 # 60.0 was far too high: teleop speeds (~2.5 rad/s) gave only ~4% duty,
                                 # below the Flipsky startup deadband, so the wheels never spun. Tune to taste.
@@ -35,10 +40,15 @@ warrior_driver:
         steer_device_name: "02_spark"
         spark_can_id: 2
         steer_motor_rot_per_module_rot: 42.0
-        steer_offset_rad: 0.4  # calibrated 2026-05-30 (motor_rot=4.88095; was -2.9)
+        # Heading (deg, robot frame, CCW +) each wheel is set to BEFORE launch for
+        # auto-calibration. Front points forward; left/right are squared to their
+        # own module (120 deg layout), i.e. +/-30 deg. Replaces the unused steer_offset_rad.
+        calib_heading_deg: 30.0    # wheel squared to its module: points forward-LEFT (+30 deg, CCW)
         encoder_pos_forward: 17.023  # calibrated 2026-05-30 (motor_rot=0.0; was -2.9)
-        steer_sign: -1.0
+        steer_sign: -1.0   # was +1: CCW made steer_position_rad decrease (2026-12-09)
         drive_sign:  1.0
+        steer_smoothing_tau_s: 0.2  # s, first-order steer setpoint smoothing (0.2 ~ simulation); 0 = off, larger = gentler
+        max_steer_rate_rad_s: 3.0   # module rad/s cap on top of the smoothing (3.0 ~ 170 deg/s); 0 = no cap
         max_drive_rad_s: 20.0   # wheel rad/s mapped to 100% duty. ~= vx_limit 1.0 m/s / 0.1015 m wheel.
                                 # 60.0 was far too high: teleop speeds (~2.5 rad/s) gave only ~4% duty,
                                 # below the Flipsky startup deadband, so the wheels never spun. Tune to taste.
@@ -48,10 +58,15 @@ warrior_driver:
         steer_device_name: "03_spark"
         spark_can_id: 3
         steer_motor_rot_per_module_rot: 42.0
-        steer_offset_rad: -2.5  # calibrated 2026-05-30 (motor_rot=13.2381; was -2.0)
+        # Heading (deg, robot frame, CCW +) each wheel is set to BEFORE launch for
+        # auto-calibration. Front points forward; left/right are squared to their
+        # own module (120 deg layout), i.e. +/-30 deg. Replaces the unused steer_offset_rad.
+        calib_heading_deg: -30.0   # wheel squared to its module: points forward-RIGHT (-30 deg)
         encoder_pos_forward: 7.291  # calibrated 2026-05-30 (motor_rot=0.0; was -2.0)
         steer_sign: -1.0
         drive_sign:  1.0
+        steer_smoothing_tau_s: 0.2  # s, first-order steer setpoint smoothing (0.2 ~ simulation); 0 = off, larger = gentler
+        max_steer_rate_rad_s: 3.0   # module rad/s cap on top of the smoothing (3.0 ~ 170 deg/s); 0 = no cap
         max_drive_rad_s: 20.0   # wheel rad/s mapped to 100% duty. ~= vx_limit 1.0 m/s / 0.1015 m wheel.
                                 # 60.0 was far too high: teleop speeds (~2.5 rad/s) gave only ~4% duty,
                                 # below the Flipsky startup deadband, so the wheels never spun. Tune to taste.

@@ -7,15 +7,19 @@ ROS 2 workspace for the Warrior swerve robot.
 - **Pipeline:** `/cmd_vel_stamped` (TwistStamped) → `swerve_drive_controller` →
   `SwerveTopicBridge` (warrior_system) → `warrior_driver` → both transports.
 
-One-shot real-robot teleop (joy → teleop_twist_joy → controller → bridge →
-`warrior_driver`, all in one):
+Real-robot teleop (joy → teleop_twist_joy → controller → bridge →
+`warrior_driver`). Run the driver and the upper layers separately, so the
+upper layers can be restarted without re-calibrating the steering:
 
 ```bash
-pixi run launch-real
+pixi run launch-driver   # terminal 1: warrior_driver only (calibrates once per SPARK power-up)
+pixi run launch-teleop   # terminal 2: ros2_control + controller + pad, no driver
 ```
 
-It owns `warrior_driver`, so don't also start the driver or
-`steer_calibration_node` separately.
+`pixi run launch-real` is the one-shot equivalent (it starts the driver
+itself). Never run it together with `launch-driver`. The bringups that
+include it (`launch-gps-real`, `launch-lane-mission-real`) take
+`launch_driver:=false` to reuse a separately running driver.
 
 **Key locations**
 

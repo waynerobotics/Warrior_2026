@@ -66,7 +66,9 @@ for CI or checks that must fail when the manifest and lockfile disagree.
 | `pixi run launch-igvc2027-isaac` | Full Isaac Sim lap, same as `launch-igvc2027-gazebo`. |
 | `pixi run launch-igvc2027-isaac-gps-waypoint` | Isaac Sim, GPS mission only: starts at the no-man's-land entrance and drives the four GPS targets with simulated sensors. |
 | `pixi run inspect-igvc2027-isaac` | Inspect the matching Isaac course without starting a robot mission. |
-| `pixi run launch-real` | Build and launch real-robot Xbox teleoperation. |
+| `pixi run launch-driver` | Real robot: `warrior_driver` only (USB motors, steer auto-calibration). |
+| `pixi run launch-teleop` | Real robot upper layers without the driver: ros2_control + swerve controller + Xbox pad. Run after `launch-driver`. |
+| `pixi run launch-real` | One-shot real-robot Xbox teleoperation (driver + upper layers together). |
 | `pixi run launch-gps-real` | Real robot: teleop + Unitree L2 lidar + Xsens MTi-680G + the GPS simulation's EKF pipeline; `navigation:=true` adds Nav2 ([guide](warrior_bringup/README.md#real-gps-navigation)). |
 | `pixi run build-perception` | Build `neural_engine` + `omnivision`; requires host CUDA and TensorRT. |
 | `pixi shell` | Open an activated shell for arbitrary `ros2`/`colcon` commands. |
