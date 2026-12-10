@@ -31,10 +31,10 @@ Usage:
   ros2 launch warrior_bringup warrior_swerve_teleop.launch.py                       # with driver
   ros2 launch warrior_bringup warrior_swerve_teleop.launch.py launch_driver:=false  # without
 
-Pad mapping lives in warrior_joy/config/joystick.yaml (teleop_node section):
-hold the enable (deadman) button to drive; left stick = forward/back + yaw,
-second button = turbo. publish_stamped_twist is true there because
-swerve_drive_controller subscribes to /cmd_vel_stamped as a TwistStamped.
+Pad mapping is the same as main's warrior.real.launch.py (pixi run
+launch-teleop): hold RB (teleop_twist_joy's default enable button 5) to drive;
+left stick = forward/back (axis 1) + sideways (axis 0), right stick
+horizontal = yaw (axis 3); scales 1.0 m/s, 1.0 m/s, 2.0 rad/s.
 """
 
 from launch import LaunchDescription
@@ -53,7 +53,6 @@ def generate_launch_description():
     desc_pkg = FindPackageShare('warrior_description')
     control_pkg = FindPackageShare('warrior_control')
     driver_pkg = FindPackageShare('warrior_driver')
-    joy_pkg = FindPackageShare('warrior_joy')
 
     # ------------------------------------------------------------------ args
     # Default: the pad drives the controller directly. GPS / lane bringups set
@@ -99,8 +98,17 @@ def generate_launch_description():
         description='ros2_control controller YAML')
     controllers_yaml = LaunchConfiguration('controller_params_file')
 
-    joy_config = PathJoinSubstitution(
-        [joy_pkg, 'config', 'joystick.yaml'])
+    # Same teleop_twist_joy parameters as main's warrior.real.launch.py, so the
+    # pad behaves identically under launch-teleop and launch-gps-real.
+    teleop_params = {
+        'frame': 'base_footprint',  # swerve_drive_controller rejects any other frame_id
+        'axis_linear.x': 1,
+        'axis_linear.y': 0,
+        'axis_angular.yaw': 3,
+        'scale_linear.x': 1.0,
+        'scale_linear.y': 1.0,
+        'scale_angular.yaw': 2.0,
+    }
 
     # -------------------------------------------------------- control + driver
 
@@ -141,7 +149,6 @@ def generate_launch_description():
         arguments=['-d', PathJoinSubstitution(
             [FindPackageShare('warrior_bringup'), 'rviz', 'warrior.real.rviz'])],
         parameters=[{'robot_description': robot_description}],
-        condition=IfCondition(LaunchConfiguration('launch_rviz')),
     )
 
     # Hardware driver — owns the USB serial connections. Skipped with
@@ -161,17 +168,17 @@ def generate_launch_description():
         executable='joy_node',
         name='joy_node',
         output='screen',
-        parameters=[joy_config, {'device_id': ParameterValue(joy_dev, value_type=int)}],
+        parameters=[{'device_id': ParameterValue(joy_dev, value_type=int)}],
     )
 
-    # teleop_twist_joy — Joy → /cmd_vel_stamped as TwistStamped (publish_stamped_twist
-    # is set in joystick.yaml). Node name 'teleop_node' matches the yaml block.
+    # teleop_twist_joy — Joy → TwistStamped on /cmd_vel_stamped (or a plain Twist
+    # on cmd_vel_topic with publish_stamped:=false, e.g. into twist_mux).
     teleop_node = Node(
         package='teleop_twist_joy',
         executable='teleop_node',
         name='teleop_node',
         output='screen',
-        parameters=[joy_config, {'publish_stamped_twist': ParameterValue(
+        parameters=[teleop_params, {'publish_stamped_twist': ParameterValue(
             LaunchConfiguration('publish_stamped'), value_type=bool)}],
         remappings=[('cmd_vel', LaunchConfiguration('cmd_vel_topic'))],
     )
@@ -195,11 +202,16 @@ def generate_launch_description():
             )
         ),
         # RViz after the controller is active, like main's swerve_drive.real.launch.py.
+        # The condition sits on the handler, not on the rviz Node: the handler
+        # is registered while this file's launch arguments are in scope, but
+        # on_exit runs later in the including file's scope, where a parent's
+        # launch_rviz:=true (e.g. swerve_gps_nav_real) would open a second RViz.
         RegisterEventHandler(
             event_handler=OnProcessExit(
                 target_action=swerve_drive_controller_spawner,
                 on_exit=[rviz],
-            )
+            ),
+            condition=IfCondition(LaunchConfiguration('launch_rviz')),
         ),
         warrior_driver,
         joy_node,

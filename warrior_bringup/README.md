@@ -273,7 +273,7 @@ flowchart LR
 
 - OWNS `warrior_driver` — do **not** start the driver / `steer_calibration_node` separately.
 - Prereqs: 12 V on, ~7 `/dev/ttyACM*` connected, steering calibrated, **Xbox pad paired before launch** (joy_node blocks).
-- Pad mapping + deadman/turbo: `warrior_joy/config/joystick.yaml`.
+- Pad mapping (same as main's `warrior.real.launch.py`): hold RB; left stick = forward/back + sideways, right stick = yaw. Parameters: `teleop_params` in `warrior_bringup/launch/warrior_swerve_teleop.launch.py`.
 - Description: `warrior.urdf.xacro` (real SwerveTopicBridge HW); controllers: `warrior_control/config/warrior_controllers_real.yaml`.
 
 ## Real GPS navigation
@@ -317,7 +317,9 @@ Prerequisites:
 - **Lidar network.** The main L2 is `192.168.1.62` and streams to
   `192.168.1.2:6201`. The robot NIC is `eno1` (not `enp2s0` as the driver
   comments say). One-off: `sudo ip addr add 192.168.1.2/24 dev eno1`. Persistent:
-  `sudo nmcli con modify "Wired connection 1" +ipv4.addresses 192.168.1.2/24 && sudo nmcli con up "Wired connection 1"`.
+  `sudo nmcli con modify "Wired connection 1" connection.id "unitree lidar" +ipv4.addresses 192.168.1.2/24 && sudo nmcli con up "unitree lidar"`
+  (already applied on the Jetson on 2026-12-09: the eno1 connection is now named
+  `unitree lidar` and keeps both 192.168.123.100/24 and 192.168.1.2/24 across reboots).
 - **GNSS fix.** Indoors the MTi reports 0 satellites; `/gnss` has
   `status: -1`, `/gnss/velocity` and `/odometry/gps` stay silent, and
   `navigation:=true` times out. Go outside with open sky.
@@ -396,5 +398,5 @@ journalctl -u warrior-2026.service -f
 | Teleop sends nothing | controller subscribes `/cmd_vel_stamped` as **TwistStamped** — use `stamped:=true` and remap `cmd_vel:=/cmd_vel_stamped` |
 | RViz never opens | Check the launch terminal for a Nav2 activation error; RViz is gated until `/navigate_to_pose` is ready. |
 | RViz goal is rejected or never starts | Use the **Nav2 Goal** toolbar tool from `launch-nav-sim`; goals use the `odom` frame and need no **2D Pose Estimate**. |
-| Xbox does nothing | hold the deadman/enable button (`warrior_joy/config/joystick.yaml`) |
+| Xbox does nothing | hold RB (teleop_twist_joy enable button 5) |
 | Gazebo OGRE crash on WSL2 | already patched (`--render-engine ogre`) |

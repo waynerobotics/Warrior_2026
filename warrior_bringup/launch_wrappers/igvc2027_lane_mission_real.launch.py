@@ -62,6 +62,7 @@ def generate_launch_description():
             'launch_rviz': LaunchConfiguration('launch_rviz'),
             'joy_dev': LaunchConfiguration('joy_dev'),
             'launch_driver': LaunchConfiguration('launch_driver'),
+            'launch_camera': 'false',         # lane_detection.real starts the RealSense
         }.items())
     lanes = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(bringup('launch', 'lane_detection.real.launch.py')),

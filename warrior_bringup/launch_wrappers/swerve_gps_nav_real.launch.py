@@ -10,6 +10,7 @@ Gazebo plant and simulated sensors replaced by the real ones:
   Gazebo lidar /unilidar/cloud ->  unitree_l2_lidar (UDP, 192.168.1.62)
   warrior_mti680g_sim          ->  xsens_mti_ros2_driver  (/imu/data, /gnss/pvt)
                                    + xsens_gnss_adapter   (/gnss, /gnss/velocity)
+  Gazebo camera                ->  realsense2_camera (/camera/camera/..., launch_camera:=true)
 
 Defaults are conservative for a physical robot:
   * navigation:=false          sensors + EKFs + obstacle scan only; drive with the
@@ -76,6 +77,9 @@ def _setup(context):
     robot = include('warrior_bringup', 'warrior_swerve_teleop.launch.py', {
         'joy_dev': LaunchConfiguration('joy_dev'),
         'launch_driver': LaunchConfiguration('launch_driver'),
+        # Our own launch_rviz would otherwise be forwarded into the include and
+        # open a second RViz (warrior.real.rviz); this file opens its own view.
+        'launch_rviz': 'false',
         'controller_params_file': controllers,
         **({'cmd_vel_topic': '/cmd_vel_joy', 'publish_stamped': 'false'} if mux else {}),
     })
@@ -133,6 +137,12 @@ def _setup(context):
         remappings=[('cmd_vel_out', '/cmd_vel_mux')],
     )
     actions = [robot, lidar, xsens, gnss_adapter, localization, obstacle_scan]
+    if flag('launch_camera'):
+        # Same arguments as `pixi run launch-realsense`.
+        actions.append(include('realsense2_camera', 'rs_launch.py', {
+            'align_depth.enable': 'true',
+            'publish_tf': 'false',
+        }))
     if mux:
         actions += [twist_mux, stamper]
 
@@ -239,6 +249,8 @@ def generate_launch_description():
         ('controller_params_file',
          share('warrior_control', 'config', 'warrior_controllers_real.yaml'),
          'Controller YAML; odometry TF is disabled so the local EKF owns it'),
+        ('launch_camera', 'true',
+         'Start the RealSense D435i (false when something else already runs it)'),
         ('lidar_params_file', share('unitree_l2_lidar', 'config', 'unitree_l2.yaml'),
          'Unitree L2 driver parameters'),
         ('xsens_params_file', share('warrior_bringup', 'config', 'xsens_mti680g_real.yaml'),

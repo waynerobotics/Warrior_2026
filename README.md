@@ -124,7 +124,7 @@ TensorRT supplied by JetPack and must be validated on the target Jetson. See
 ```mermaid
 flowchart LR
     subgraph INPUT["Input"]
-        JOY[warrior_joy]
+        JOY["Gamepad (joy + teleop_twist_joy)"]
         NAV[warrior_navigation]
         PERC[warrior_perception]
     end
@@ -170,7 +170,6 @@ flowchart LR
 | [warrior_nav_controllers](warrior_navigation/warrior_nav_controllers/) | Nav2 controller plugins: `HolonomicPurePursuit` (swerve pure pursuit using vx/vy; no in-place rotation or U-turns) | [README](warrior_navigation/warrior_nav_controllers/README.md) |
 | [warrior_description](warrior_description/) | URDF / xacro / meshes | [README](warrior_description/README.md) |
 | [warrior_hardware](warrior_hardware/) | `ros2_control` HW interface + USB driver for swerve Arduinos and SPARK MAXes | [README](warrior_hardware/README.md) |
-| [warrior_joy](warrior_joy/) | Gamepad → cmd_vel | [README](warrior_joy/README.md) |
 | [warrior_localization](warrior_localization/) | EKF, SLAM, sensor fusion | [README](warrior_localization/README.md) |
 | [warrior_mti680g_sim](warrior_simulation/warrior_mti680g_sim/) | MTi-680G IMU/GNSS noise, covariance, and Gazebo sensor adapter | [README](warrior_simulation/warrior_mti680g_sim/README.md) |
 | [warrior_msgs](warrior_msgs/) | Custom message definitions | [README](warrior_msgs/README.md) |
