@@ -18,6 +18,11 @@ struct SwerveModuleConfig
     // Heading the wheel is physically set to during auto-calibration, in
     // algorithm coordinates (robot frame, CCW positive). 0 = straight forward.
     double calib_heading_rad              = 0.0;
+    // Fixed correction (algorithm coords, CCW +) for a wheel that sits a little
+    // off after calibration (pose error / gearbox backlash). Commanding X turns
+    // the wheel to X + trim; feedback subtracts it again. Independent of the
+    // calibration, so recalibrating keeps it: reset it after a careful recalib.
+    double steer_trim_rad                 = 0.0;
     double steer_sign                     = 1.0;
     double encoder_pos_forward            = 0.0;
     // SPARK MAX power session encoder_pos_forward was measured in

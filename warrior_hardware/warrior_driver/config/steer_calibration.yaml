@@ -1,6 +1,6 @@
 # ============================================================
 # Auto-generated steer calibration
-# Calibrated: 2026-12-09 17:55:11
+# Calibrated: 2026-12-09 20:06:21
 # DO NOT EDIT BY HAND — rewritten whenever a module recalibrates.
 # calib_session = SPARK MAX power session the reading belongs to; while it
 # matches, warrior_driver reuses calib_reading (raw encoder at calib_heading)
@@ -12,14 +12,14 @@ warrior_driver:
   ros__parameters:
     modules:
       front:
-        encoder_pos_forward: -21.5237  # calibrated 2026-12-09 17:55:11
-        calib_reading: -21.5237
-        calib_session: "317d3fc9-7e73-46b5-a05a-bbb539c0e5e0/206F334F4758/1-24"
+        encoder_pos_forward: 0.5714  # calibrated 2026-12-09 20:06:21
+        calib_reading: 0.5714
+        calib_session: "6c4cf03a-a69a-4def-b51a-ccb21b1d7a7e/206F334F4758/1-25"
       left:
-        encoder_pos_forward: -45.7853  # calibrated 2026-12-09 17:55:11
-        calib_reading: -42.2853
-        calib_session: "317d3fc9-7e73-46b5-a05a-bbb539c0e5e0/205F33515557/1-22"
+        encoder_pos_forward: 0.3571  # calibrated 2026-12-09 20:06:21
+        calib_reading: -3.1429
+        calib_session: "6c4cf03a-a69a-4def-b51a-ccb21b1d7a7e/205F33515557/1-26"
       right:
-        encoder_pos_forward: -3.3810  # calibrated 2026-12-09 17:55:11
-        calib_reading: 0.1190
-        calib_session: "317d3fc9-7e73-46b5-a05a-bbb539c0e5e0/2057335D4656/1-20"
+        encoder_pos_forward: -0.0000  # calibrated 2026-12-09 20:06:21
+        calib_reading: 3.5000
+        calib_session: "6c4cf03a-a69a-4def-b51a-ccb21b1d7a7e/2057335D4656/1-22"

@@ -63,8 +63,9 @@ inline double steer_rad_to_encoder_pos(double steer_position_rad,
                                         const SwerveModuleConfig & cfg,
                                         double current_encoder_pos)
 {
-    // Apply steer-direction sign to the algorithm angle.
-    const double corrected_rad = cfg.steer_sign * steer_position_rad;
+    // Add the per-module trim (physical heading = algorithm angle + trim), then
+    // apply the steer-direction sign.
+    const double corrected_rad = cfg.steer_sign * (steer_position_rad + cfg.steer_trim_rad);
 
     // Convert radians to motor rotations:
     //   radians -> module rotations (/ 2π) -> motor rotations (* gear ratio)
@@ -126,7 +127,8 @@ inline double encoder_pos_to_steer_rad(double encoder_pos, const SwerveModuleCon
     // (sign is +1 or -1, so multiply and divide are equivalent.)
     // The encoder is cumulative, so after full module turns the raw angle is
     // e.g. -13.14 rad; report the physical heading wrapped to [-π, π].
-    return std::remainder(corrected_rad * sign, 2.0 * M_PI);
+    // Remove the trim last so commanding X reads back as X.
+    return std::remainder(corrected_rad * sign - cfg.steer_trim_rad, 2.0 * M_PI);
 }
 
 // ── SPARK MAX motor RPM -> module steer velocity in rad/s ──

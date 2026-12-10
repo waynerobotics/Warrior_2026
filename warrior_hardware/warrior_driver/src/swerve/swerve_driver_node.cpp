@@ -455,6 +455,7 @@ void SwerveDriverNode::load_modules()
         cfg.spark_can_id                    = declare_parameter<int>(        "modules." + name + ".spark_can_id", 0);
         cfg.steer_motor_rot_per_module_rot  = declare_parameter<double>(     "modules." + name + ".steer_motor_rot_per_module_rot", 1.0);
         cfg.calib_heading_rad               = declare_parameter<double>(     "modules." + name + ".calib_heading_deg", 0.0) * M_PI / 180.0;
+        cfg.steer_trim_rad                  = declare_parameter<double>(     "modules." + name + ".steer_trim_deg", 0.0) * M_PI / 180.0;
         cfg.encoder_pos_forward             = declare_parameter<double>(     "modules." + name + ".encoder_pos_forward", 0.0);
         cfg.calib_session                   = declare_parameter<std::string>("modules." + name + ".calib_session", "");
         cfg.calib_reading                   = declare_parameter<double>(     "modules." + name + ".calib_reading",
@@ -473,11 +474,12 @@ void SwerveDriverNode::load_modules()
         modules_.push_back(std::move(m));
 
         RCLCPP_INFO(get_logger(),
-            "module '%s': drive=%s, steer=%s (CAN %d), gear=%.3f, calib_heading=%.1f deg, "
+            "module '%s': drive=%s, steer=%s (CAN %d), gear=%.3f, calib_heading=%.1f deg, trim=%+.2f deg, "
             "encoder_pos_forward=%.4f rot, signs=(s%+.0f,d%+.0f), max_drive=%.2f rad/s, "
             "steer smoothing tau=%.2f s / max rate=%.2f rad/s (0 = off)",
             cfg.name.c_str(), cfg.drive_device_name.c_str(), cfg.steer_device_name.c_str(),
             cfg.spark_can_id, cfg.steer_motor_rot_per_module_rot, cfg.calib_heading_rad * 180.0 / M_PI,
+            cfg.steer_trim_rad * 180.0 / M_PI,
             cfg.encoder_pos_forward, cfg.steer_sign, cfg.drive_sign, cfg.max_drive_rad_s,
             cfg.steer_smoothing_tau_s, cfg.max_steer_rate_rad_s);
     }

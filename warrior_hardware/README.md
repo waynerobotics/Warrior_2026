@@ -140,8 +140,8 @@ Per module, the node:
 2. **Reuses the saved offset** if the SPARK's power session matches the saved
    `calib_session` (see below) and `calib.force` is false — no wheel pose
    needed, done. Otherwise it calibrates:
-3. Averages `calib.samples` raw encoder readings (default 100; warns if stddev
-   > 0.1 rot — wheel moved).
+3. Averages `calib.samples` raw encoder readings (default 100; if stddev
+   > 0.1 rot the wheel moved, so it discards them and samples again).
 4. Subtracts the module's calibration pose `calib_heading_deg` and stores the
    result as `encoder_pos_forward`, the reading the wheel would have pointing
    straight forward.
@@ -180,29 +180,89 @@ REV Hardware Client does not change the session — use `calibrate:=true` then.
 ### Calibration procedure
 
 Each wheel is set to its **calibration pose** `modules.<name>.calib_heading_deg`
-(robot frame, CCW positive) instead of straight forward. The defaults square
-every wheel to its own module, which is easier to eyeball on the 120° chassis:
+(robot frame, CCW positive, 0 = straight forward) instead of straight
+forward. The defaults square every wheel to its own module, which is easier
+to line up on the 120° chassis.
+
+Top view, robot front up:
 
 ```
-            ↑            front:   0°  (straight forward)
-          [ F ]
-         /     \
-     ↖ [L]-----[R] ↗     left:  +30°  (forward-left)
-                         right: -30°  (forward-right)
+                      robot front (+x)
+                            ▲
+                         ┌─────┐
+                         │  ↑  │   front:   0°   straight ahead
+                         └─────┘
+                        ╱       ╲
+                       ╱         ╲
+                      ╱   chassis ╲
+                     ╱  (top view) ╲
+                    ╱               ╲
+               ┌─────┐           ┌─────┐
+               │  ↖  │           │  ↗  │
+               └─────┘           └─────┘
+           left: +30°             right: -30°
+        (30° CCW of forward)   (30° CW of forward)
 ```
 
-1. After powering up the SPARK MAXes (or whenever unsure), physically set each
-   wheel to its calibration pose before launching. Keep the wheels still
-   during calibration.
-2. `pixi run launch-driver` (or `pixi run launch-real`). It calibrates,
-   writes `steer_calibration.yaml`, then keeps running. Later restarts in the
-   same power-up reuse it whatever the wheel angle. To force a new
-   calibration: `pixi run launch-driver calibrate:=true`.
-3. Check: with no motion command, a zero command should point **all three**
-   wheels straight forward.
+Angle detail (arrow = direction the wheel rolls when driving forward):
 
-`steer_calibration.yaml` is auto-loaded after `warrior_driver.yaml` on the next
-launch (overriding `encoder_pos_forward`) — **do not hand-edit it**.
+```
+     front  0°          left +30°           right -30°
+
+         ↑                 ↖                     ↗
+         │                  ╲  30°        30°  ╱
+         │                   ╲ ╷            ╷ ╱
+         │                    ╲│            │╱
+         ●                     ●            ●
+                         (│ = straight forward)
+```
+
+Steps:
+
+1. Stop `launch-driver` / `launch-real` if running.
+2. Set each wheel to its pose (see the checklist below). The wheels must be
+   in pose **before** you launch: sampling starts as soon as each SPARK MAX
+   connects and takes about 2 s.
+3. `pixi run launch-driver calibrate:=true` (without `calibrate:=true` it
+   only calibrates modules whose SPARK power session changed). Don't touch
+   the wheels until the log prints `===== Entering normal operation =====`.
+4. Check the log: one `DONE` line per module with `stddev` ≈ 0. A module
+   whose wheel moved during sampling (stddev > 0.1 rot) logs
+   `wheel moved during calibration … retrying` and samples again.
+5. Verify (stop `launch-teleop` first so it doesn't fight you):
+   ```bash
+   ros2 topic pub -r 10 /warrior_swerve_command warrior_msgs/msg/SwerveCmd \
+     "{swerve_id: front, steer_position_rad: 0.0, drive_velocity_rad_s: 0.0}"
+   ```
+   (and the same for `left` / `right`). All three wheels must point straight
+   forward and be parallel. Then `steer_position_rad: 0.5`: all three turn
+   **CCW** about 29°.
+
+**Checklist / pitfalls**
+
+- **Line the wheel up with a straight edge**, not by eye: a few degrees of
+  eyeballing error is stored as-is and shows up as a misaligned wheel.
+- **Push every wheel into its pose from the same direction.** The encoder
+  sits on the motor, before the gearbox, so gearbox backlash is invisible to
+  it; approaching from a consistent side keeps that error small and
+  repeatable.
+- **Recalibrate after every SPARK power cycle, USB replug or Jetson
+  reboot.** The driver detects this itself (new power session) and
+  calibrates on start, so pose the wheels whenever any of those happened,
+  or when unsure. Zeroing the encoder in REV Hardware Client is *not*
+  detected: use `calibrate:=true`.
+- **`steer_sign` first.** Turn a wheel CCW by hand and watch
+  `ros2 topic echo /warrior_swerve_state --filter "m.swerve_id == 'left'"`:
+  `steer_position_rad` must increase, else flip that module's `steer_sign`.
+  The stored raw reading is recomputed with the new sign, so no
+  recalibration is needed after flipping it.
+- **Small residual offset** (pose error, backlash): set that module's
+  `steer_trim_deg` instead of recalibrating (wheel sits X° CW of the target
+  → `+X`). Reset it to 0 after a careful recalibration.
+- Resolution is about 0.2° of wheel angle (NEO hall sensor, 42 counts per
+  motor turn, 42:1 gear), so readings like `0.0714 rot` are normal.
+- `steer_calibration.yaml` is auto-loaded after `warrior_driver.yaml` on the
+  next launch (overriding `encoder_pos_forward`) — **do not hand-edit it**.
 
 ### How the offset is used
 
@@ -219,6 +279,12 @@ $$e_{fwd} = \bar\theta_{motor} - s \cdot h \cdot \frac{G}{2\pi}$$
 where $G$ = `steer_motor_rot_per_module_rot`, $s$ = `steer_sign`, $h$ =
 `calib_heading_deg` in radians and $\bar\theta_{motor}$ the averaged reading.
 See [unit_conversions.hpp](warrior_driver/include/warrior_driver/swerve/unit_conversions.hpp).
+
+**Steer trim.** `steer_trim_deg` (per module, CCW +) corrects a wheel that
+sits a little off after calibration (pose error, gearbox backlash): the
+wheel is driven to command + trim and the feedback subtracts the trim again.
+It is separate from the calibration, so a recalibration keeps it; reset it
+to 0 after a careful recalibration.
 
 **Steer smoothing.** The target is not sent as-is: each 50 Hz tick the
 setpoint moves toward it through a first-order low-pass with time constant

@@ -22,6 +22,7 @@ warrior_driver:
         # auto-calibration. Front points forward; left/right are squared to their
         # own module (120 deg layout), i.e. +/-30 deg. Replaces the unused steer_offset_rad.
         calib_heading_deg: 0.0     # wheel straight forward
+        steer_trim_deg: 0.0        # fine trim, deg CCW+: wheel points X deg CW of target -> +X. Kept across recalibration
         encoder_pos_forward: 37.7646  # calibrated 2026-05-30 (motor_rot=0.0; was -2.9)
         # steer_sign: pick it so that turning the wheel CCW (seen from above) makes the
         # reported steer_position_rad INCREASE. Checked on the robot 2026-12-09 with
@@ -44,6 +45,7 @@ warrior_driver:
         # auto-calibration. Front points forward; left/right are squared to their
         # own module (120 deg layout), i.e. +/-30 deg. Replaces the unused steer_offset_rad.
         calib_heading_deg: 30.0    # wheel squared to its module: points forward-LEFT (+30 deg, CCW)
+        steer_trim_deg: 0.0        # fine trim, deg CCW+: wheel points X deg CW of target -> +X. Kept across recalibration
         encoder_pos_forward: 17.023  # calibrated 2026-05-30 (motor_rot=0.0; was -2.9)
         steer_sign: -1.0   # was +1: CCW made steer_position_rad decrease (2026-12-09)
         drive_sign:  1.0
@@ -62,6 +64,7 @@ warrior_driver:
         # auto-calibration. Front points forward; left/right are squared to their
         # own module (120 deg layout), i.e. +/-30 deg. Replaces the unused steer_offset_rad.
         calib_heading_deg: -30.0   # wheel squared to its module: points forward-RIGHT (-30 deg)
+        steer_trim_deg: 0.0        # fine trim, deg CCW+: wheel points X deg CW of target -> +X. Kept across recalibration
         encoder_pos_forward: 7.291  # calibrated 2026-05-30 (motor_rot=0.0; was -2.0)
         steer_sign: -1.0
         drive_sign:  1.0
