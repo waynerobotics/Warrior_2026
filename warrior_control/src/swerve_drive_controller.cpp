@@ -196,6 +196,7 @@ controller_interface::CallbackReturn SwerveDriveController::on_activate(
 
     // Reset smoother state so robot doesn't lurch on re-activation
     vx_cmd_ = vy_cmd_ = wz_cmd_ = 0.0;
+    have_last_steer_cmd_ = false;   // hold the measured angles until the first command
     vx_target_ = vy_target_ = wz_target_ = 0.0;
     command_buffer_.writeFromNonRT(VelocityCommand{});
 
@@ -541,7 +542,13 @@ void SwerveDriveController::computeJointCommand(double vx, double vy, double wz)
     const std::array<double, 3> current_angles = {
         front_steer_angle_, left_steer_angle_, right_steer_angle_};
 
-    const auto cmds = swerve_ik_->computeSwerveCommand(vx, vy, wz, current_angles);
+    // Until the first command after activation, hold the measured angles.
+    const auto cmds = swerve_ik_->computeSwerveCommand(
+        vx, vy, wz, current_angles, have_last_steer_cmd_ ? &last_steer_cmd_ : nullptr);
+    for (int j = 0; j < 3; ++j) {
+        last_steer_cmd_[j] = cmds[j].steering_angle;
+    }
+    have_last_steer_cmd_ = true;
 
     // RCLCPP_INFO(get_node()->get_logger(),
     //     "Steering (deg): Front=%.2f  Left=%.2f  Right=%.2f",

@@ -59,19 +59,26 @@ public:
      * @param vy              Desired linear velocity in y (m/s)
      * @param wz              Desired angular velocity around z (rad/s)
      * @param current_angles  Current steering angles {front, left, right} (rad)
+     * @param hold_angles     Angles to hold when the twist is ~0, normally the
+     *                        last commanded ones. nullptr = hold current_angles.
      * @return                Wheel commands {front, left, right}
      */
     std::array<SwerveCommand, 3> computeSwerveCommand(
         double vx, double vy, double wz,
-        const std::array<double, 3>& current_angles) const
+        const std::array<double, 3>& current_angles,
+        const std::array<double, 3>* hold_angles = nullptr) const
     {
         std::array<SwerveCommand, 3> cmds;
 
-        // If the desired body velocity is very small, keep current angles and set speeds to zero
+        // If the desired body velocity is very small, hold the steering and set
+        // speeds to zero. Hold the last COMMANDED angle when given: the wheels
+        // lag their targets, so holding the measured angle would freeze each
+        // one mid-turn (and the three out of parallel) when the stick is released.
         const double speed_threshold = 0.01;  // m/s
         if (std::hypot(vx, vy) < speed_threshold && std::fabs(wz) < speed_threshold) {
+            const std::array<double, 3>& hold = hold_angles ? *hold_angles : current_angles;
             for (int i = 0; i < 3; ++i) {
-                cmds[i].steering_angle = current_angles[i];  // Keep current angle
+                cmds[i].steering_angle = hold[i];
                 cmds[i].driving_speed  = 0.0;
             }
             return cmds;

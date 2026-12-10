@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <chrono>
 #include <memory>
 #include <string>
@@ -92,6 +93,9 @@ private:
     double front_steer_angle_ = 0.0;
     double left_steer_angle_  = 0.0;
     double right_steer_angle_ = 0.0;
+    // Last steer angles sent {front, left, right}; held when the twist is ~0.
+    std::array<double, 3> last_steer_cmd_{};
+    bool have_last_steer_cmd_ = false;
 
     // ── Odometry & TF ────────────────────────────────────────────────────────
     std::string cmd_vel_topic_;
