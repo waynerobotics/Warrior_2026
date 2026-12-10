@@ -2,6 +2,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <filesystem>
+#include <fstream>
 #include <unordered_set>
 
 #include <rclcpp/clock.hpp>
@@ -32,10 +34,44 @@ constexpr auto SPARK_DISCOVER_TIMEOUT  = std::chrono::milliseconds(3000);
 /**
  * Glob for all /dev/ttyACM* and /dev/ttyUSB* ports and return them sorted.
  * ttyS* (hardware UARTs) are intentionally excluded — they are slow to open
- * and are never our devices.
+ * and are never our devices — and so are ports of known non-Arduino USB
+ * vendors (Xsens, SPARK MAX; see is_known_non_arduino()).
  *
  * @return Sorted list of candidate port paths.
  */
+/**
+ * USB vendor ID (lower-case hex, e.g. "2639") of the device behind a tty, or
+ * "" if it can't be read. Walks up from /sys/class/tty/<tty>/device until a
+ * directory with idVendor is found.
+ */
+std::string usb_vendor_id_for_tty(const std::string & port)
+{
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    fs::path p = fs::canonical(
+        fs::path("/sys/class/tty") / fs::path(port).filename() / "device", ec);
+    if (ec) return "";
+    for (; !p.empty() && p != p.root_path(); p = p.parent_path()) {
+        std::ifstream f(p / "idVendor");
+        std::string vid;
+        if (f >> vid) return vid;
+    }
+    return "";
+}
+
+/**
+ * USB vendors that are never our Arduinos. Probing opens the port
+ * exclusively at the Arduino baud and writes <WHO>, which knocks these
+ * devices over while their own driver is using them:
+ *   2639 — Xsens MTi USB converter (/dev/ttyUSB*): the MTi stops streaming.
+ *   0483 — STMicro, i.e. the REV SPARK MAX SLCAN ports.
+ */
+bool is_known_non_arduino(const std::string & port)
+{
+    const std::string vid = usb_vendor_id_for_tty(port);
+    return vid == "2639" || vid == "0483";
+}
+
 std::vector<std::string> list_arduino_candidate_ports()
 {
     std::vector<std::string> ports;
@@ -43,6 +79,7 @@ std::vector<std::string> list_arduino_candidate_ports()
         glob_t g{};
         if (glob(pattern, 0, nullptr, &g) == 0) {
             for (std::size_t i = 0; i < g.gl_pathc; ++i) {
+                if (is_known_non_arduino(g.gl_pathv[i])) continue;
                 ports.emplace_back(g.gl_pathv[i]);
             }
         }

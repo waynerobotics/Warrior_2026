@@ -140,3 +140,20 @@ holds its heading. Device discovery still works because the controller
 streams Status 0 once the SLCAN channel is open (rule 11). Calibration now
 discards and retries a sample window whose stddev exceeds 0.1 rot instead
 of only warning.
+
+## 2026-12-09 — Xsens MTi stopped streaming while warrior_driver was running
+
+**Symptom.** `xsens_mti_node` connected (`Connected, measuring`) but received
+~17 packets and then nothing; `/imu/data` and `/gnss` stayed silent. With a
+fresh replug it failed outright with `No MTi device found`.
+
+**Cause.** `list_arduino_candidate_ports()` returned every `/dev/ttyACM*` and
+`/dev/ttyUSB*`. While any Arduino was missing (here `02_swerve`, all
+session long), discovery reopened `/dev/ttyUSB0` — the Xsens USB converter —
+every sweep with `TIOCEXCL` at the Arduino baud and wrote `<WHO>`. That
+reconfigured the port under the Xsens driver (stream stops) or held it
+exclusively when the Xsens driver tried to open it (device not found).
+
+**Fix.** Arduino discovery skips ports whose USB vendor is a known
+non-Arduino: Xsens `2639` and STMicro `0483` (SPARK MAX SLCAN), read from
+sysfs `idVendor` (`is_known_non_arduino()` in `device_registry.cpp`).
